@@ -37,7 +37,7 @@
             "limit"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795885005,
+          "lastModifyDate": 1795887298,
           "collection": "/api/3/workflow_collections/369ba70a-15e9-5a54-9a28-dcbcf4fab0b2",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9b518962-1be0-5d39-b079-55be67989583",
@@ -106,14 +106,14 @@
               "arguments": {
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "fetch_indicator",
-                "config": "c3a273b6-cf3e-48a1-a034-c29dd2f380c4",
+                "config": "c6efe1e5-c7cc-461b-a24d-603a528c660b",
                 "params": {
                   "indicator_type": "{{ vars.input.params.indicator_type }}",
                   "last_pull_time": "{{ vars.input.params.last_pull_time }}",
                   "limit": "{{ vars.input.params.limit }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"region\": \"Worldwide\",\n    \"lastUpdated\": \"2026103000\",\n    \"feedURL\": \"https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>\",\n    \"indicators\": [\n      {\n        \"value\": \"13.107.6.0/24\",\n        \"type\": \"IP\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      },\n      {\n        \"value\": \"outlook.office365.com\",\n        \"type\": \"URL\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      }\n    ],\n    \"count\": 2,\n    \"up_to_date\": false\n  }\n}",
-                "version": "2.0.0",
+                "version": "2.0.1",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Fetch Indicators",
                 "step_variables": [],
@@ -263,7 +263,7 @@
             "endpoint"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795885005,
+          "lastModifyDate": 1795887298,
           "collection": "/api/3/workflow_collections/369ba70a-15e9-5a54-9a28-dcbcf4fab0b2",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/e2255312-6613-52b6-ab2a-1c10609ff282",
@@ -324,12 +324,12 @@
               "arguments": {
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "execute_api_request",
-                "config": "c3a273b6-cf3e-48a1-a034-c29dd2f380c4",
+                "config": "c6efe1e5-c7cc-461b-a24d-603a528c660b",
                 "params": {
                   "endpoint": "{{ vars.input.params.endpoint }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"status_code\": 200,\n    \"body\": {\n      \"instance\": \"Worldwide\",\n      \"serviceArea\": \"O365Default\",\n      \"latest\": \"2026103000\"\n    }\n  }\n}",
-                "version": "2.0.0",
+                "version": "2.0.1",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Execute API Request",
                 "step_variables": [],
