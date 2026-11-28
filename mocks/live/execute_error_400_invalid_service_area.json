@@ -1,0 +1,16 @@
+{
+  "provenance": "live",
+  "connector_version": "2.0.0",
+  "operation": "execute_api_request",
+  "params": {
+    "endpoint": "/endpoints/Worldwide",
+    "query": {
+      "ServiceAreas": "NoSuchArea"
+    }
+  },
+  "error": {
+    "kind": "http",
+    "status": 400,
+    "body": "ServiceArea [NoSuchArea] is invalid. Documentation is available at http://aka.ms/ipurlws"
+  }
+}

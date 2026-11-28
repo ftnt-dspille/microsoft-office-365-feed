@@ -1,0 +1,17 @@
+{
+  "provenance": "live",
+  "connector_version": "2.0.0",
+  "operation": "fetch_indicator",
+  "params": {
+    "indicator_type": "Both",
+    "limit": 5,
+    "last_pull_time": 4102444800
+  },
+  "result": {
+    "result": "Indicators are up to date",
+    "up_to_date": true,
+    "region": "Worldwide",
+    "lastUpdated": "2026103000"
+  },
+  "trimmed": false
+}

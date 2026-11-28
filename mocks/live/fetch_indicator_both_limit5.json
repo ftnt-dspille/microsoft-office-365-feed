@@ -1,0 +1,79 @@
+{
+  "provenance": "live",
+  "connector_version": "2.0.0",
+  "operation": "fetch_indicator",
+  "params": {
+    "indicator_type": "Both",
+    "limit": 5
+  },
+  "result": {
+    "region": "Worldwide",
+    "lastUpdated": "2026103000",
+    "feedURL": "https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<normalised>",
+    "indicators": [
+      {
+        "value": "13.107.6.152/31",
+        "type": "IP",
+        "id": 1,
+        "serviceArea": "Exchange",
+        "serviceAreaDisplayName": "Exchange Online",
+        "tcpPorts": "80,443",
+        "udpPorts": "443",
+        "expressRoute": true,
+        "category": "Optimize",
+        "required": true
+      },
+      {
+        "value": "13.107.18.10/31",
+        "type": "IP",
+        "id": 1,
+        "serviceArea": "Exchange",
+        "serviceAreaDisplayName": "Exchange Online",
+        "tcpPorts": "80,443",
+        "udpPorts": "443",
+        "expressRoute": true,
+        "category": "Optimize",
+        "required": true
+      },
+      {
+        "value": "13.107.128.0/22",
+        "type": "IP",
+        "id": 1,
+        "serviceArea": "Exchange",
+        "serviceAreaDisplayName": "Exchange Online",
+        "tcpPorts": "80,443",
+        "udpPorts": "443",
+        "expressRoute": true,
+        "category": "Optimize",
+        "required": true
+      },
+      {
+        "value": "23.103.160.0/20",
+        "type": "IP",
+        "id": 1,
+        "serviceArea": "Exchange",
+        "serviceAreaDisplayName": "Exchange Online",
+        "tcpPorts": "80,443",
+        "udpPorts": "443",
+        "expressRoute": true,
+        "category": "Optimize",
+        "required": true
+      },
+      {
+        "value": "40.96.0.0/13",
+        "type": "IP",
+        "id": 1,
+        "serviceArea": "Exchange",
+        "serviceAreaDisplayName": "Exchange Online",
+        "tcpPorts": "80,443",
+        "udpPorts": "443",
+        "expressRoute": true,
+        "category": "Optimize",
+        "required": true
+      }
+    ],
+    "count": 5,
+    "up_to_date": false
+  },
+  "trimmed": true
+}

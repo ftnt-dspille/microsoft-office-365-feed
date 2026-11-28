@@ -1,0 +1,13 @@
+{
+  "provenance": "live",
+  "connector_version": "2.0.0",
+  "operation": "execute_api_request",
+  "params": {
+    "endpoint": "/endpoints/Nowhere/x/y"
+  },
+  "error": {
+    "kind": "http",
+    "status": 404,
+    "body": ""
+  }
+}

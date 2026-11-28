@@ -1,0 +1,12 @@
+{
+  "provenance": "live",
+  "connector_version": "2.0.0",
+  "operation": "execute_api_request",
+  "params": {
+    "endpoint": "/admin/anything"
+  },
+  "error": {
+    "kind": "connector_validation",
+    "message": "endpoint must start with /version/ or /endpoints/ and contain no .."
+  }
+}

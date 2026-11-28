@@ -1,0 +1,17 @@
+{
+  "provenance": "live",
+  "connector_version": "2.0.0",
+  "operation": "execute_api_request",
+  "params": {
+    "endpoint": "/version/Worldwide"
+  },
+  "result": {
+    "status_code": 200,
+    "body": {
+      "instance": "Worldwide",
+      "serviceArea": "O365Default",
+      "latest": "2026103000"
+    }
+  },
+  "trimmed": false
+}

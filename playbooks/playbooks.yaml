@@ -1,0 +1,135 @@
+# Microsoft Office 365 endpoint feed v2 use-case playbooks (lab).
+#
+# Two use cases, each run live on the lab box with every branch exercised.
+# Build with `python playbooks/build.py`; do not hand-edit playbooks.json.
+#
+# Delivery: start steps declare module + inputVariables, so values arrive as
+# vars.input.params.<name> when run with top-level body keys (pyfsr
+# run_and_wait(env={...})). Every connector step carries mock_result shaped like
+# the operation's real output (tests/test_playbooks.py validates each against
+# typed/models.py).
+#
+# connectors: microsoft-office-365-feed-v2 (config: default configuration)
+
+collection: SOC Use Cases - Microsoft Office 365 feed v2 (lab)
+description: >-
+  Use cases for the Microsoft Office 365 endpoints feed connector (2.0.0): an
+  incremental indicator pull that stops when the feed has not changed since the
+  last pull, and a feed reachability probe that routes on HTTP status.
+visible: true
+tags:
+  - microsoft-office-365-feed-v2
+  - Microsoft
+  - use-case
+playbooks:
+
+# ---------------------------------------------------------------------------
+# UC-1 Incremental indicator pull
+# ---------------------------------------------------------------------------
+- name: "Office 365 feed - Incremental indicator pull"
+  description: >-
+    Pull the Office 365 IP and URL indicators for the configured region and
+    services, but only if the feed was refreshed after last_pull_time. Routes
+    to "up to date" when nothing changed, so a scheduled pull stays cheap.
+  is_active: true
+  parameters:
+    indicator_type: string
+    last_pull_time: string
+    limit: string
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    requires_record: false
+    button_label: Office 365 feed - Pull indicators
+    inputVariables:
+      - {name: indicator_type}
+      - {name: last_pull_time}
+      - {name: limit}
+    next: Fetch Indicators
+
+  - name: Fetch Indicators
+    type: connector
+    connector: microsoft-office-365-feed-v2
+    operation: fetch_indicator
+    config: ''
+    params:
+      indicator_type: "{{ vars.input.params.indicator_type }}"
+      last_pull_time: "{{ vars.input.params.last_pull_time }}"
+      limit: "{{ vars.input.params.limit }}"
+    mock_result:
+      data:
+        region: Worldwide
+        lastUpdated: "2026103000"
+        feedURL: "https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>"
+        indicators:
+          - {value: "13.107.6.0/24", type: IP, id: 1, serviceArea: Exchange}
+          - {value: "outlook.office365.com", type: URL, id: 1, serviceArea: Exchange}
+        count: 2
+        up_to_date: false
+    next: Route
+
+  - name: Route
+    type: decision
+    conditions:
+      - display: up to date
+        when: "{{ vars.steps.Fetch_Indicators.data.up_to_date == true }}"
+        next: Up To Date
+    default: Indicators Fetched
+
+  - name: Up To Date
+    type: end
+
+  - name: Indicators Fetched
+    type: end
+
+# ---------------------------------------------------------------------------
+# UC-2 Feed reachability probe
+# ---------------------------------------------------------------------------
+- name: "Office 365 feed - Reachability probe"
+  description: >-
+    Send a read-only request to the public feed (for example /version/Worldwide)
+    and route on the HTTP status. Used to tell a feed outage from a bad
+    indicator pull before the scheduled ingest fails.
+  is_active: true
+  parameters:
+    endpoint: string
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    requires_record: false
+    button_label: Office 365 feed - Probe endpoint
+    inputVariables:
+      - {name: endpoint}
+    next: Probe Endpoint
+
+  - name: Probe Endpoint
+    type: connector
+    connector: microsoft-office-365-feed-v2
+    operation: execute_api_request
+    config: ''
+    params:
+      endpoint: "{{ vars.input.params.endpoint }}"
+    mock_result:
+      data:
+        status_code: 200
+        body:
+          instance: Worldwide
+          serviceArea: O365Default
+          latest: "2026103000"
+    next: Route
+
+  - name: Route
+    type: decision
+    conditions:
+      - display: reachable
+        when: "{{ vars.steps.Probe_Endpoint.data.status_code == 200 }}"
+        next: Feed Reachable
+    default: Feed Error
+
+  - name: Feed Reachable
+    type: end
+
+  - name: Feed Error
+    type: end

@@ -1,0 +1,14 @@
+{
+  "provenance": "synthetic",
+  "connector_version": "2.0.0",
+  "operation": "execute_api_request",
+  "params": {
+    "endpoint": "/version/Worldwide"
+  },
+  "basis": "Feed is anonymous and rate-limited by the CDN; no live capture reproduces 403. Shape follows the connector's HTTP-error mapping.",
+  "error": {
+    "kind": "http",
+    "status": 403,
+    "body": "Forbidden"
+  }
+}
