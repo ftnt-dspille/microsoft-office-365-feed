@@ -1,4 +1,10 @@
-# Microsoft Office 365 Feed v2 (2.0.0)
+# Microsoft Office 365 Feed v2 release notes
+
+## 2.0.1
+
+- Fetch Indicator: Indicator Type defaults to Both (the connector default), Limit defaults to 10 and is a number, and every parameter has a description and tooltip. Region and services stay in the connector configuration; no playbook changes.
+
+## 2.0.0
 
 Rebuild of the 1.0.0 stock connector to the v2 quality bar.
 

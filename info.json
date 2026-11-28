@@ -1,7 +1,7 @@
 {
   "name": "microsoft-office-365-feed-v2",
   "label": "Microsoft Office 365 Feed (v2)",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Microsoft Office 365 endpoint feed (public, anonymous). Fetches IP and URL indicators by region and service area, incremental pulls by feed version, and a generic read-only execute_api_request limited to the public endpoints feed.",
   "publisher": "Fortinet",
   "cs_approved": true,
@@ -92,7 +92,9 @@
             "URLs",
             "Both"
           ],
-          "description": "Select the type of indicator that you want to fetch from Office 365 Feeds. You can choose from the following options: IPs, URLs, or Both."
+          "description": "Kind of indicators to return from the Office 365 endpoints feed. IPs returns IP addresses, URLs returns URLs, Both returns both (default).",
+          "value": "Both",
+          "tooltip": "Which indicators to return: IP addresses, URLs, or both."
         },
         {
           "title": "Modified After",
@@ -101,8 +103,8 @@
           "required": false,
           "editable": true,
           "type": "datetime",
-          "tooltip": "Value as an Epoch Timestamp. Indicators data will be returned only if the feed has been refreshed after this time.",
-          "description": "(Optional) Specify the value as an Epoch Timestamp. Specify the time the feeds were last pulled from Microsoft Office 365 Feeds. In this case, the indicators will be returned from Microsoft Office 365 Feeds only if the feed has been refreshed after the specified time. This is used in scheduled data ingestion to fetch feeds incrementally since the last successful pull."
+          "tooltip": "Skip the fetch when the feed has not changed since this time.",
+          "description": "(Optional) Time of the last successful pull, as epoch seconds or ISO 8601 UTC. When the feed has not changed since then, the operation returns \"up to date\" without the feed. Leave empty to always fetch."
         },
         {
           "title": "Limit",
@@ -111,8 +113,9 @@
           "visible": true,
           "type": "integer",
           "name": "limit",
-          "description": "(Optional) Specify the maximum number of indicators that should be returned in a single required. This controls the number of indicators by limiting feeds count in a single request. Note: The option of Pagination is not available.",
-          "value": 10
+          "description": "Maximum number of indicators to return. Default 10; leave empty to return every indicator in the feed.",
+          "value": 10,
+          "tooltip": "Most indicators to return (empty returns all)."
         }
       ],
       "output_schema": {
@@ -150,7 +153,9 @@
           "visible": true,
           "editable": true,
           "type": "text",
-          "description": "Path under the feed host, for example /version/Worldwide or /endpoints/Worldwide. Must start with /version/ or /endpoints/."
+          "description": "Path under the feed host, for example /version/Worldwide or /endpoints/Worldwide. Must start with /version/ or /endpoints/.",
+          "placeholder": "/version/Worldwide",
+          "tooltip": "Feed path: /version/<region> or /endpoints/<region>."
         },
         {
           "title": "Query parameters",
@@ -159,7 +164,8 @@
           "visible": true,
           "editable": true,
           "type": "dict",
-          "description": "Extra query string parameters. ClientRequestId is added automatically if absent."
+          "description": "Extra query string parameters. ClientRequestId is added automatically if absent.",
+          "tooltip": "Extra query string parameters as a JSON object."
         }
       ],
       "output_schema": {
