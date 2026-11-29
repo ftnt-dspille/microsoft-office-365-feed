@@ -19,3 +19,12 @@ public endpoints feed.
    `python3 playbooks/build.py`, then run each branch on the box.
 5. Known limits: the feed is public, so no 401 or 403 response can be produced live. The 401 and 429
    mocks are synthetic and labelled as such in `mocks/`.
+
+### Make targets
+
+- `make test`: offline suite with the coverage gate (`COV_MIN`, default 80). No network.
+- `make seed`: nothing to seed for this feed.
+- `make live INSTANCE=<alias>`: install the staged connector if the box does not serve it yet, compile
+  `playbooks/playbooks.yaml` with `fsrpb`, deploy the collection, and run every operation and branch in
+  `live.yaml`. Writes `docs/live-record.json`. Needs `pyfsr` with the live harness (`PYFSR=...` to point the
+  venv at a local build, e.g. `PYFSR=-e../../pyfsr`); the box alias is the pyfsr registry name.

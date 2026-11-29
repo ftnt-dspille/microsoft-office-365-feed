@@ -1,0 +1,13 @@
+[run]
+source = .
+omit =
+    tests/*
+    tools/*
+    playbooks/*
+    mocks/*
+    scratch/*
+    .venv/*
+    .cache/*
+
+[report]
+show_missing = True

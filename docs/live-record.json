@@ -1,0 +1,79 @@
+{
+  "connector": "microsoft-office-365-feed-v2",
+  "version": "2.0.1",
+  "ops_total": 5,
+  "ops": [
+    {
+      "op": "fetch_indicator",
+      "version": "2.0.1",
+      "status": "ok",
+      "note": "IP indicators, first pull",
+      "ref": "op:1",
+      "id": "fetch_indicator_ip"
+    },
+    {
+      "op": "fetch_indicator",
+      "version": "2.0.1",
+      "status": "ok",
+      "note": "URL indicators, first pull",
+      "ref": "op:2",
+      "id": "fetch_indicator_url"
+    },
+    {
+      "op": "fetch_indicator",
+      "version": "2.0.1",
+      "status": "ok",
+      "note": "a last_pull_time in the future: feed reports up_to_date",
+      "ref": "op:3",
+      "id": "fetch_indicator_up_to_date"
+    },
+    {
+      "op": "execute_api_request",
+      "version": "2.0.1",
+      "status": "ok",
+      "note": "read-only public endpoint",
+      "ref": "op:4",
+      "id": "execute_api_request_version"
+    },
+    {
+      "op": "execute_api_request",
+      "version": "2.0.1",
+      "status": "expected-error",
+      "note": "outside the public feed: refused by design",
+      "ref": "op:5",
+      "id": "execute_api_request_refused"
+    }
+  ],
+  "branches": [
+    {
+      "branch": "incremental_pull_fetches",
+      "version": "2.0.1",
+      "status": "finished",
+      "expected_outcome": "indicators_fetched",
+      "result": "live",
+      "ref": "run:1"
+    },
+    {
+      "branch": "incremental_pull_up_to_date",
+      "version": "2.0.1",
+      "status": "finished",
+      "expected_outcome": "up_to_date",
+      "result": "live",
+      "ref": "run:2"
+    },
+    {
+      "branch": "reachability_reachable",
+      "version": "2.0.1",
+      "status": "finished",
+      "expected_outcome": "reachable",
+      "result": "live",
+      "ref": "run:3"
+    }
+  ],
+  "not_live_testable": [
+    {
+      "item": "HTTP 401 and 429 from the feed",
+      "reason": "the feed is anonymous and public; no live call can produce a 401 or a throttled 429 (mocks in mocks/ are labelled synthetic)"
+    }
+  ]
+}

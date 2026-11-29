@@ -1,0 +1,51 @@
+# Live test for microsoft-office-365-feed-v2, run by `python -m pyfsr.connector_live`
+# (wrapped by `make live INSTANCE=<alias>`). The feed is public, so there are no
+# secrets; every value below is a public Microsoft endpoint name or a placeholder.
+connector: microsoft-office-365-feed-v2
+playbooks:
+  source: playbooks/playbooks.yaml
+  fsrpb_db: .cache/fsr_reference.db
+ops:
+  - op: fetch_indicator
+    id: fetch_indicator_ip
+    params: {indicator_type: IPs, limit: 5}
+    note: "IP indicators, first pull"
+  - op: fetch_indicator
+    id: fetch_indicator_url
+    params: {indicator_type: URLs, limit: 5}
+    note: "URL indicators, first pull"
+  - op: fetch_indicator
+    id: fetch_indicator_up_to_date
+    params: {indicator_type: IPs, last_pull_time: "2099010100", limit: 5}
+    note: "a last_pull_time in the future: feed reports up_to_date"
+  - op: execute_api_request
+    id: execute_api_request_version
+    params: {endpoint: "/version/Worldwide"}
+    note: "read-only public endpoint"
+  - op: execute_api_request
+    id: execute_api_request_refused
+    params: {endpoint: "/users"}
+    expect: error
+    note: "outside the public feed: refused by design"
+branches:
+  - name: incremental_pull_fetches
+    playbook: "Office 365 feed - Incremental indicator pull"
+    collection: "SOC Use Cases - Microsoft Office 365 feed v2 (lab)"
+    env: {indicator_type: IPs, limit: 5}
+    expect_step: "Indicators Fetched"
+    expect_outcome: indicators_fetched
+  - name: incremental_pull_up_to_date
+    playbook: "Office 365 feed - Incremental indicator pull"
+    collection: "SOC Use Cases - Microsoft Office 365 feed v2 (lab)"
+    env: {indicator_type: IPs, last_pull_time: "2099010100", limit: 5}
+    expect_step: "Up To Date"
+    expect_outcome: up_to_date
+  - name: reachability_reachable
+    playbook: "Office 365 feed - Reachability probe"
+    collection: "SOC Use Cases - Microsoft Office 365 feed v2 (lab)"
+    env: {endpoint: "/version/Worldwide"}
+    expect_step: "Feed Reachable"
+    expect_outcome: reachable
+not_live_testable:
+  - item: "HTTP 401 and 429 from the feed"
+    reason: "the feed is anonymous and public; no live call can produce a 401 or a throttled 429 (mocks in mocks/ are labelled synthetic)"
