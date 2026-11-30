@@ -13,6 +13,8 @@ PYFSR ?= pyfsr
 COV_MIN ?= 80
 INSTANCE ?=
 LIVE_ENV ?=
+# LIVE_ENV is an envrun file (never sourced); empty means the process env already has the vars.
+ENVRUN := $(if $(LIVE_ENV),envrun $(LIVE_ENV) --,)
 
 .PHONY: setup test seed live ingestion-setup ingestion
 
@@ -31,7 +33,7 @@ seed: setup
 
 live: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make live INSTANCE=<pyfsr-alias>" >&2; exit 2; }
-	$(LIVE_ENV) $(PYTHON) -m pyfsr.connector_live --instance $(INSTANCE)
+	$(ENVRUN) $(PYTHON) -m pyfsr.connector_live --instance $(INSTANCE)
 
 ingestion-setup: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make ingestion-setup INSTANCE=<pyfsr-alias>" >&2; exit 2; }

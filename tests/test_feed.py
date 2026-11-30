@@ -1,6 +1,6 @@
 """Checks on the allow-list sync collection in playbooks/playbooks.json (built by playbooks/build.py).
 
-The sync writes Microsoft's Office 365 endpoint allow-list to the allow_list_entries module. It is not
+The sync writes Microsoft's Office 365 endpoint allow-list to the allow_list_entry module. It is not
 threat intelligence: no step writes threat_intel_feeds or indicators.
 
 Offline: reads the committed JSON, info.json and the README. The feed-ingest validator runs only when
@@ -61,8 +61,8 @@ def _all_steps(envelope):
 
 # --- collection identity and info.json -------------------------------------------------------
 
-def test_version_is_2_0_3():
-    assert VERSION == "2.0.3"
+def test_version_is_2_0_4():
+    assert VERSION == "2.0.4"
 
 
 def test_collection_name_is_marked_allow_list_sync(feed):
@@ -89,7 +89,7 @@ def test_info_declares_allow_list_and_no_threat_intel_claim():
     assert INFO["ingestion_supported"] is True
     assert "scheduled" in INFO["ingestion_modes"]
     modules = set(INFO["ingestion_preferences"]["modules"])
-    assert modules == {"allow_list_entries"}
+    assert modules == {"allow_list_entry"}
     assert not modules & {"threat_intel_feeds", "indicators"}
 
 
@@ -165,7 +165,7 @@ def test_ingest_bulk_feed_resource_fields_and_bulk_loop(feed):
                     assert field in resource, field
                 assert args["for_each"]["__bulk"] is True
                 assert args["when"], "IBF step needs a when guard"
-                assert args["collection"] == "/api/ingest-feeds/allow_list_entries"
+                assert args["collection"] == "/api/ingest-feeds/allow_list_entry"
     assert seen == 1
 
 
@@ -191,7 +191,7 @@ def test_no_step_writes_threat_intel(envelope):
 def test_allow_list_target_is_the_only_sync_write(feed):
     ibf_targets = {s["arguments"]["collection"] for wf in feed["workflows"] for s in wf["steps"]
                    if s.get("stepType", "").endswith(IBF_STEP_TYPE)}
-    assert ibf_targets == {"/api/ingest-feeds/allow_list_entries"}
+    assert ibf_targets == {"/api/ingest-feeds/allow_list_entry"}
 
 
 def test_ingest_invokes_the_fetch_and_create_child(feed):
@@ -258,7 +258,7 @@ def test_readme_leads_with_the_allow_list_caveat():
     text = (REPO / "README.md").read_text()
     assert "Allow-list sync" in text
     assert "not threat intelligence" in text.lower()
-    assert "allow_list_entries" in text
+    assert "allow_list_entry" in text
     assert "threat_intel_feeds" in text  # named only to say it is not written
     assert text.index("not threat intelligence") < text.index("Setup and live proof")
 

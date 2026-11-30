@@ -1,11 +1,11 @@
 {
   "connector": "microsoft-office-365-feed-v2",
-  "version": "2.0.1",
+  "version": "2.0.4",
   "ops_total": 5,
   "ops": [
     {
       "op": "fetch_indicator",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "ok",
       "note": "IP indicators, first pull",
       "ref": "op:1",
@@ -13,7 +13,7 @@
     },
     {
       "op": "fetch_indicator",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "ok",
       "note": "URL indicators, first pull",
       "ref": "op:2",
@@ -21,7 +21,7 @@
     },
     {
       "op": "fetch_indicator",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "ok",
       "note": "a last_pull_time in the future: feed reports up_to_date",
       "ref": "op:3",
@@ -29,7 +29,7 @@
     },
     {
       "op": "execute_api_request",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "ok",
       "note": "read-only public endpoint",
       "ref": "op:4",
@@ -37,17 +37,19 @@
     },
     {
       "op": "execute_api_request",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "expected-error",
       "note": "outside the public feed: refused by design",
       "ref": "op:5",
-      "id": "execute_api_request_refused"
+      "id": "execute_api_request_refused",
+      "error_match": "typed",
+      "error": "HTTP 400 APIError: endpoint must start with /version/ or /endpoints/ and contain no .. Connector :: microsoft-office-365-feed-v2V2.0.4"
     }
   ],
   "branches": [
     {
       "branch": "incremental_pull_fetches",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "finished",
       "expected_outcome": "indicators_fetched",
       "result": "live",
@@ -55,7 +57,7 @@
     },
     {
       "branch": "incremental_pull_up_to_date",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "finished",
       "expected_outcome": "up_to_date",
       "result": "live",
@@ -63,7 +65,7 @@
     },
     {
       "branch": "reachability_reachable",
-      "version": "2.0.1",
+      "version": "2.0.4",
       "status": "finished",
       "expected_outcome": "reachable",
       "result": "live",

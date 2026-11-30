@@ -41,7 +41,7 @@ DEFAULT_DB = ROOT / ".cache" / "fsr_reference_159.db"
 # The allow-list target. No FortiSOAR stock module is an allow or reference list (the stock schema
 # has threat_intel_feeds and indicators only, both threat-intelligence modules). This custom module must be
 # created on a box before the sync runs (provision_module). It is not in the stock schema.
-ALLOW_LIST_MODULE = "allow_list_entries"
+ALLOW_LIST_MODULE = "allow_list_entry"
 ALLOW_LIST_TAG = "AllowList"
 THREAT_INTEL_TAG = "ThreatIntel"
 COLLECTION_PREFIX = "Sample - Allow-List Sync - "
@@ -61,7 +61,7 @@ FEED_SAMPLE = [
 
 ALLOW_LIST_DESCRIPTION = (
     "Allow-list sync: Microsoft Office 365 endpoints (Microsoft's own service IPs and URLs) written to the "
-    "allow_list_entries module so other playbooks can skip blocking them. NOT threat intelligence: these are "
+    "allow_list_entry module so other playbooks can skip blocking them. NOT threat intelligence: these are "
     "not malicious indicators. Do not use them to create threat indicators.")
 
 

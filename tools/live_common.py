@@ -2,7 +2,7 @@
 
 Environment (read at run time, never printed):
   PYFSR_INSTANCE  pyfsr instance alias of the FortiSOAR box (required)
-  LIVE_CONFIG     connector configuration name (default "Office 365 Feed Lab")
+  LIVE_CONFIG     connector configuration name (default: the box default configuration)
 
 The feed is public and anonymous: there are no credentials to load.
 """
@@ -30,4 +30,10 @@ def client():
 
 
 def config_name() -> str:
-    return os.environ.get("LIVE_CONFIG") or "Office 365 Feed Lab"
+    """LIVE_CONFIG if set, else the box's default configuration for the connector."""
+    name = os.environ.get("LIVE_CONFIG")
+    if name:
+        return name
+    d = client().connectors.default_config(CONNECTOR)
+    resolved = (d.get("name") if isinstance(d, dict) else getattr(d, "name", None)) if d else None
+    return resolved or "Office 365 Feed Lab v2"

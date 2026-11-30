@@ -118,7 +118,7 @@
                   "limit": "{{ vars.input.params.limit }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"region\": \"Worldwide\",\n    \"lastUpdated\": \"2026103000\",\n    \"feedURL\": \"https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>\",\n    \"indicators\": [\n      {\n        \"value\": \"13.107.6.0/24\",\n        \"type\": \"IP\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      },\n      {\n        \"value\": \"outlook.office365.com\",\n        \"type\": \"URL\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      }\n    ],\n    \"count\": 2,\n    \"up_to_date\": false\n  }\n}",
-                "version": "2.0.3",
+                "version": "2.0.4",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Fetch Indicators",
                 "step_variables": [],
@@ -334,7 +334,7 @@
                   "endpoint": "{{ vars.input.params.endpoint }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"status_code\": 200,\n    \"body\": {\n      \"instance\": \"Worldwide\",\n      \"serviceArea\": \"O365Default\",\n      \"latest\": \"2026103000\"\n    }\n  }\n}",
-                "version": "2.0.3",
+                "version": "2.0.4",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Execute API Request",
                 "step_variables": [],
@@ -473,8 +473,8 @@
     },
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Allow-List Sync - Microsoft Office 365 Feed (v2) - 2.0.3",
-      "description": "Allow-list sync: Microsoft Office 365 endpoints (Microsoft's own service IPs and URLs) written to the allow_list_entries module so other playbooks can skip blocking them. NOT threat intelligence: these are not malicious indicators. Do not use them to create threat indicators.",
+      "name": "Sample - Allow-List Sync - Microsoft Office 365 Feed (v2) - 2.0.4",
+      "description": "Allow-list sync: Microsoft Office 365 endpoints (Microsoft's own service IPs and URLs) written to the allow_list_entry module so other playbooks can skip blocking them. NOT threat intelligence: these are not malicious indicators. Do not use them to create threat indicators.",
       "visible": true,
       "uuid": "9eebb37f-2626-5ece-9200-e6075f720800",
       "recordTags": [
@@ -530,7 +530,7 @@
                 "params": {
                   "indicator_type": "Both"
                 },
-                "version": "2.0.3",
+                "version": "2.0.4",
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "fetch_indicator",
                 "operationTitle": "Fetch Indicators",
@@ -645,7 +645,7 @@
                   "last_pull_time": "{{vars.input.params.lastPullTime}}",
                   "limit": 0
                 },
-                "version": "2.0.3",
+                "version": "2.0.4",
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "fetch_indicator",
                 "operationTitle": "Fetch Indicators",
@@ -690,7 +690,7 @@
                   "__replace": ""
                 },
                 "_showJson": false,
-                "collection": "/api/ingest-feeds/allow_list_entries",
+                "collection": "/api/ingest-feeds/allow_list_entry",
                 "__recommend": [],
                 "step_variables": []
               },

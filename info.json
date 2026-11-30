@@ -1,7 +1,7 @@
 {
   "name": "microsoft-office-365-feed-v2",
   "label": "Microsoft Office 365 Feed (v2)",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Microsoft Office 365 endpoint feed (public, anonymous). Fetches IP and URL endpoints by region and service area, incremental pulls by feed version, and a generic read-only execute_api_request limited to the public endpoints feed. Data ingestion is an allow-list sync (Microsoft's own endpoints, not threat intelligence).",
   "publisher": "Fortinet",
   "cs_approved": true,
@@ -15,7 +15,7 @@
   ],
   "ingestion_preferences": {
     "modules": [
-      "allow_list_entries"
+      "allow_list_entry"
     ]
   },
   "ingestion_config_schema": [],

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Live proof for the allow-list sync: Office 365 endpoints become allow_list_entries records.
+"""Live proof for the allow-list sync: Office 365 endpoints become allow_list_entry records.
 
 The endpoints are Microsoft's own allow-list, not threat intelligence. This checks that the sync writes
 them to the allow-list module and nowhere else (never threat_intel_feeds or indicators).
 
 Runs the wizard's own ingest path on one box (trigger_ingestion, the Trigger Ingestion Now button) and
-checks the outcome against the connector's fetch_indicator and the allow_list_entries module:
+checks the outcome against the connector's fetch_indicator and the allow_list_entry module:
 
-  C1 first pull       every endpoint the feed returns for the window becomes one allow_list_entries
+  C1 first pull       every endpoint the feed returns for the window becomes one allow_list_entry
                       record (source = the connector label, sourceId = the value), no duplicates, and
                       the last-pull watermark advances. Needs a cold start (no watermark, or one the feed
                       has not overtaken); otherwise the check is reported as blocked, not failed.
@@ -25,7 +25,7 @@ Nothing is printed except counts, statuses and timestamps. The schedule is never
 
 Environment:
   PYFSR_INSTANCE  pyfsr instance alias of the FortiSOAR box (required)
-  LIVE_CONFIG     connector configuration name (default "Office 365 Feed Lab")
+  LIVE_CONFIG     connector configuration name (default: the box default configuration)
   LIVE_INGEST_EVIDENCE  local evidence file (default scratch/ingestion-evidence.json, gitignored)
 
 Run through make: make ingestion INSTANCE=<alias>
@@ -45,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_common as lc  # noqa: E402
 
 OK_RUN = {"Succeeded", "finished"}
-ALLOW_LIST_MODULE = "allow_list_entries"  # the custom module the sync writes; never threat_intel_feeds
+ALLOW_LIST_MODULE = "allow_list_entry"  # the custom module the sync writes; never threat_intel_feeds
 FETCH_WF = "> Microsoft Office 365 Feed (v2) > Allow-List Sync > Fetch and Create"
 INGEST_WF = "Microsoft Office 365 Feed (v2) > Allow-List Sync > Ingest"
 WAIT_S = 900
@@ -102,7 +102,7 @@ class Harness:
         return None
 
     def records(self) -> list[dict]:
-        """Every allow_list_entries record this connector's sync writes."""
+        """Every allow_list_entry record this connector's sync writes."""
         resp = self.c.get(f"/api/3/{ALLOW_LIST_MODULE}", params={"source": lc.LABEL, "$limit": 10000})
         total = int(resp.get("hydra:totalItems") or 0)
         members = resp.get("hydra:member") or []

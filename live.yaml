@@ -26,6 +26,7 @@ ops:
     id: execute_api_request_refused
     params: {endpoint: "/users"}
     expect: error
+    expect_error: {status: 400, contains: "endpoint must start with"}
     note: "outside the public feed: refused by design"
 branches:
   - name: incremental_pull_fetches
