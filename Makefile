@@ -3,7 +3,7 @@
 #   make seed                     nothing to seed: the feed is public and anonymous
 #   make live INSTANCE=<alias>    live run on one FortiSOAR box (instance is required)
 #   make ingestion-setup INSTANCE=<alias>  set up the Data Ingestion wizard (schedule left DISABLED)
-#   make ingestion INSTANCE=<alias>       live proof of the ingestion collection (writes threat indicators)
+#   make ingestion INSTANCE=<alias>       live proof of the allow-list sync (writes allow_list_entries records, not threat intel)
 # Setup: see README "Setting up a test environment".
 
 VENV ?= .venv

@@ -2,8 +2,8 @@
   "type": "workflow_collections",
   "macros": [],
   "exported_tags": [
+    "AllowList",
     "Microsoft",
-    "ThreatIntel",
     "create",
     "dataingestion",
     "fetch",
@@ -118,7 +118,7 @@
                   "limit": "{{ vars.input.params.limit }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"region\": \"Worldwide\",\n    \"lastUpdated\": \"2026103000\",\n    \"feedURL\": \"https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>\",\n    \"indicators\": [\n      {\n        \"value\": \"13.107.6.0/24\",\n        \"type\": \"IP\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      },\n      {\n        \"value\": \"outlook.office365.com\",\n        \"type\": \"URL\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      }\n    ],\n    \"count\": 2,\n    \"up_to_date\": false\n  }\n}",
-                "version": "2.0.2",
+                "version": "2.0.3",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Fetch Indicators",
                 "step_variables": [],
@@ -334,7 +334,7 @@
                   "endpoint": "{{ vars.input.params.endpoint }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"status_code\": 200,\n    \"body\": {\n      \"instance\": \"Worldwide\",\n      \"serviceArea\": \"O365Default\",\n      \"latest\": \"2026103000\"\n    }\n  }\n}",
-                "version": "2.0.2",
+                "version": "2.0.3",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Execute API Request",
                 "step_variables": [],
@@ -473,19 +473,19 @@
     },
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Microsoft Office 365 Feed (v2) - 2.0.2",
-      "description": "Sample playbooks for Microsoft Office 365 Feed (v2). Clone these into a separate collection before customizing -- the sample collection is replaced on connector upgrade.",
+      "name": "Sample - Allow-List Sync - Microsoft Office 365 Feed (v2) - 2.0.3",
+      "description": "Allow-list sync: Microsoft Office 365 endpoints (Microsoft's own service IPs and URLs) written to the allow_list_entries module so other playbooks can skip blocking them. NOT threat intelligence: these are not malicious indicators. Do not use them to create threat indicators.",
       "visible": true,
       "uuid": "9eebb37f-2626-5ece-9200-e6075f720800",
       "recordTags": [
-        "microsoft-office-365-feed-v2",
-        "ThreatIntel"
+        "AllowList",
+        "microsoft-office-365-feed-v2"
       ],
       "workflows": [
         {
           "@type": "Workflow",
-          "name": "Get Indicators",
-          "description": "Manually fetch indicators from Microsoft Office 365 Feed (v2). Diagnostic / on-demand.",
+          "name": "Get Allow-List Entries",
+          "description": "Manually fetch the Office 365 endpoint allow-list entries. Diagnostic / on-demand. Not threat intelligence.",
           "isActive": true,
           "debug": true,
           "parameters": [],
@@ -501,7 +501,7 @@
               "name": "Start",
               "arguments": {
                 "route": "80c984b5-e3f4-5f2b-9c5a-02a64b6bd095",
-                "title": "Microsoft Office 365 Feed (v2): Get Indicators",
+                "title": "Microsoft Office 365 Feed (v2): Get Allow-List Entries",
                 "resources": [
                   "alerts"
                 ],
@@ -530,7 +530,7 @@
                 "params": {
                   "indicator_type": "Both"
                 },
-                "version": "2.0.2",
+                "version": "2.0.3",
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "fetch_indicator",
                 "operationTitle": "Fetch Indicators",
@@ -557,8 +557,8 @@
         },
         {
           "@type": "Workflow",
-          "name": "> Microsoft Office 365 Feed (v2) > Fetch and Create",
-          "description": "Fetch and create indicators from Microsoft Office 365 Feed (v2). Called as a child workflow.",
+          "name": "> Microsoft Office 365 Feed (v2) > Allow-List Sync > Fetch and Create",
+          "description": "Allow-list sync: fetch the Office 365 endpoint allow-list and upsert each entry. Called as a child workflow.",
           "isActive": true,
           "debug": true,
           "parameters": [
@@ -582,7 +582,7 @@
                   "input": {
                     "params": []
                   },
-                  "_configuration_schema": "[{\"title\": \"Reputation\", \"name\": \"reputation\", \"type\": \"select\", \"required\": true, \"options\": [\"Good\", \"Suspicious\", \"Malicious\", \"No Reputation Available\", \"TBD\"], \"value\": \"Good\", \"tooltip\": \"Office 365 endpoints are Microsoft's own allow-list entries, so Good is the default.\"}, {\"title\": \"TLP\", \"name\": \"tlp\", \"type\": \"select\", \"options\": [\"Red\", \"Amber\", \"Green\", \"White\"], \"value\": \"White\", \"tooltip\": \"The feed is public Microsoft documentation.\"}, {\"title\": \"Confidence\", \"name\": \"confidence\", \"type\": \"integer\", \"value\": 75}, {\"title\": \"Maximum Age (in days)\", \"name\": \"expiry\", \"type\": \"integer\", \"value\": 30}]"
+                  "_configuration_schema": "[]"
                 }
               },
               "top": "40",
@@ -593,15 +593,7 @@
             {
               "@type": "WorkflowStep",
               "name": "Configuration",
-              "arguments": {
-                "reputation": "Good",
-                "tlp": "White",
-                "confidence": 75,
-                "expiry": 30,
-                "tlp_map": "{'Red': {{'TrafficLightProtocol' | picklist('Red') }}, 'Amber': {{'TrafficLightProtocol' | picklist('Amber') }}, 'Green': {{'TrafficLightProtocol' | picklist('Green') }}, 'White': {{'TrafficLightProtocol' | picklist('White') }}}",
-                "reputation_map": "{'Good': {{'IndicatorReputation' | picklist('Good') }}, 'Malicious': {{'IndicatorReputation' | picklist('Malicious') }}, 'Suspicious': {{'IndicatorReputation' | picklist('Suspicious') }}, 'TBD': {{'IndicatorReputation' | picklist('TBD') }}, 'No Reputation Available': {{'IndicatorReputation' | picklist('No Reputation Available') }}}",
-                "type_of_feed_map": "{'ip': {{'ThreatIntelFeedType' | picklist('IPv4 Address') }}, 'domain': {{'ThreatIntelFeedType' | picklist('Domain') }}, 'url': {{'ThreatIntelFeedType' | picklist('URL') }}, 'hash': {{'ThreatIntelFeedType' | picklist('FileHash-SHA256') }}, 'vulnerability': {{'ThreatIntelFeedType' | picklist('CVE') }}}"
-              },
+              "arguments": {},
               "top": "160",
               "left": "40",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
@@ -653,7 +645,7 @@
                   "last_pull_time": "{{vars.input.params.lastPullTime}}",
                   "limit": 0
                 },
-                "version": "2.0.2",
+                "version": "2.0.3",
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "fetch_indicator",
                 "operationTitle": "Fetch Indicators",
@@ -690,19 +682,15 @@
                 },
                 "resource": {
                   "value": "{{vars.item.value}}",
-                  "typeOfFeed": "{{ vars.item.type | lower | resolveRange(vars.type_of_feed_map) }}",
+                  "type": "{{vars.item.type}}",
+                  "serviceArea": "{{vars.item.serviceArea}}",
                   "source": "Microsoft Office 365 Feed (v2)",
                   "sourceId": "{{vars.item.value}}",
-                  "tLP": "{% if vars.tlp %}{{ vars.tlp | resolveRange(vars.tlp_map) }}{% else %}None{% endif %}",
-                  "reputation": "{% if vars.reputation %}{{ vars.reputation | resolveRange(vars.reputation_map) }}{% else %}None{% endif %}",
-                  "confidence": "{% if vars.confidence %}{{ vars.confidence }}{% else %}{{ (vars.item.score | int) }}{% endif %}",
-                  "expiresOn": "{% if vars.expiry %}{{ arrow.utcnow().int_timestamp + (vars.expiry | int)*24*60*60 }}{% else %}None{% endif %}",
                   "sourceData": "{{vars.item | toJSON}}",
-                  "description": "{% if vars.item.risk_string %}Microsoft Office 365 Feed (v2): {{vars.item.risk_string}}{% else %}Microsoft Office 365 Feed (v2) indicator{% endif %}",
                   "__replace": ""
                 },
                 "_showJson": false,
-                "collection": "/api/ingest-feeds/threat_intel_feeds",
+                "collection": "/api/ingest-feeds/allow_list_entries",
                 "__recommend": [],
                 "step_variables": []
               },
@@ -791,8 +779,8 @@
         },
         {
           "@type": "Workflow",
-          "name": "Microsoft Office 365 Feed (v2) > Ingest",
-          "description": "Scheduled ingestion orchestrator for Microsoft Office 365 Feed (v2). Maintains per-install LastPullTime macro.",
+          "name": "Microsoft Office 365 Feed (v2) > Allow-List Sync > Ingest",
+          "description": "Scheduled allow-list sync orchestrator for Microsoft Office 365 Feed (v2). Maintains the per-install LastPullTime macro. Writes allow-list entries, not threat intelligence.",
           "isActive": true,
           "debug": true,
           "parameters": [],

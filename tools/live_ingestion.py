@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Live proof for the Data Ingestion collection: Office 365 endpoints become FortiSOAR threat indicators.
+"""Live proof for the allow-list sync: Office 365 endpoints become allow_list_entries records.
+
+The endpoints are Microsoft's own allow-list, not threat intelligence. This checks that the sync writes
+them to the allow-list module and nowhere else (never threat_intel_feeds or indicators).
 
 Runs the wizard's own ingest path on one box (trigger_ingestion, the Trigger Ingestion Now button) and
-checks the outcome against the connector's fetch_indicator and the threat_intel_feeds module:
+checks the outcome against the connector's fetch_indicator and the allow_list_entries module:
 
-  C1 first pull       every endpoint the feed returns for the window becomes one threat_intel_feeds
+  C1 first pull       every endpoint the feed returns for the window becomes one allow_list_entries
                       record (source = the connector label, sourceId = the value), no duplicates, and
                       the last-pull watermark advances. Needs a cold start (no watermark, or one the feed
                       has not overtaken); otherwise the check is reported as blocked, not failed.
@@ -13,7 +16,8 @@ checks the outcome against the connector's fetch_indicator and the threat_intel_
   C3 not live testable  the public feed cannot be changed on demand, so no in-place update can be forced.
                       Recorded in the evidence file as not_live_testable; nothing is run.
   C4 mapping preview  the Fetch and Create workflow runs with request.env_setup: Return Sample runs,
-                      Create Record is skipped, no records are written and the watermark does not move.
+                      Create Record is skipped, no allow-list records are written and the watermark does
+                      not move.
                       UNVERIFIED: the preview is triggered on the child workflow directly; whether a
                       reference-start workflow accepts a direct notrigger run is not yet proven.
 
@@ -41,8 +45,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_common as lc  # noqa: E402
 
 OK_RUN = {"Succeeded", "finished"}
-FETCH_WF = "> Microsoft Office 365 Feed (v2) > Fetch and Create"
-INGEST_WF = "Microsoft Office 365 Feed (v2) > Ingest"
+ALLOW_LIST_MODULE = "allow_list_entries"  # the custom module the sync writes; never threat_intel_feeds
+FETCH_WF = "> Microsoft Office 365 Feed (v2) > Allow-List Sync > Fetch and Create"
+INGEST_WF = "Microsoft Office 365 Feed (v2) > Allow-List Sync > Ingest"
 WAIT_S = 900
 EVIDENCE = Path(os.environ.get("LIVE_INGEST_EVIDENCE") or REPO / "scratch" / "ingestion-evidence.json")
 
@@ -97,8 +102,8 @@ class Harness:
         return None
 
     def records(self) -> list[dict]:
-        """Every threat_intel_feeds record this connector's wizard writes."""
-        resp = self.c.get("/api/3/threat_intel_feeds", params={"source": lc.LABEL, "$limit": 10000})
+        """Every allow_list_entries record this connector's sync writes."""
+        resp = self.c.get(f"/api/3/{ALLOW_LIST_MODULE}", params={"source": lc.LABEL, "$limit": 10000})
         total = int(resp.get("hydra:totalItems") or 0)
         members = resp.get("hydra:member") or []
         if total > len(members):

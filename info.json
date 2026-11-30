@@ -1,8 +1,8 @@
 {
   "name": "microsoft-office-365-feed-v2",
   "label": "Microsoft Office 365 Feed (v2)",
-  "version": "2.0.2",
-  "description": "Microsoft Office 365 endpoint feed (public, anonymous). Fetches IP and URL indicators by region and service area, incremental pulls by feed version, and a generic read-only execute_api_request limited to the public endpoints feed.",
+  "version": "2.0.3",
+  "description": "Microsoft Office 365 endpoint feed (public, anonymous). Fetches IP and URL endpoints by region and service area, incremental pulls by feed version, and a generic read-only execute_api_request limited to the public endpoints feed. Data ingestion is an allow-list sync (Microsoft's own endpoints, not threat intelligence).",
   "publisher": "Fortinet",
   "cs_approved": true,
   "cs_compatible": true,
@@ -15,54 +15,12 @@
   ],
   "ingestion_preferences": {
     "modules": [
-      "threat_intel_feeds",
-      "indicators"
+      "allow_list_entries"
     ]
   },
-  "ingestion_config_schema": [
-    {
-      "title": "Reputation",
-      "name": "reputation",
-      "type": "select",
-      "required": true,
-      "options": [
-        "Good",
-        "Suspicious",
-        "Malicious",
-        "No Reputation Available",
-        "TBD"
-      ],
-      "value": "Good",
-      "tooltip": "Office 365 endpoints are Microsoft's own allow-list entries, so Good is the default."
-    },
-    {
-      "title": "TLP",
-      "name": "tlp",
-      "type": "select",
-      "options": [
-        "Red",
-        "Amber",
-        "Green",
-        "White"
-      ],
-      "value": "White",
-      "tooltip": "The feed is public Microsoft documentation."
-    },
-    {
-      "title": "Confidence",
-      "name": "confidence",
-      "type": "integer",
-      "value": 75
-    },
-    {
-      "title": "Maximum Age (in days)",
-      "name": "expiry",
-      "type": "integer",
-      "value": 30
-    }
-  ],
+  "ingestion_config_schema": [],
   "tags": [
-    "ThreatIntel"
+    "AllowList"
   ],
   "help_online": "https://docs.fortinet.com/document/fortisoar/1.0.0/microsoft-office-365-feed/245/microsoft-office-365-feed-v1-0-0",
   "configuration": {

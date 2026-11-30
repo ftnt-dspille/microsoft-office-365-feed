@@ -4,16 +4,17 @@
 It holds two workflow collections in one FortiSOAR import envelope:
 
 - the use-case collection, compiled from playbooks/playbooks.yaml (validate, then compile);
-- the threat-feed ingestion collection (Get Indicators, the Fetch and Create child and the
-  Ingest orchestrator), generated from info.json by `fsrpb generate-recipe --kind threat-feed`,
-  corrected for this connector (FEED_FIXES) and validated against the feed-ingest ruleset.
+- the allow-list sync collection (Get Allow-List Entries, the Fetch and Create child and the Ingest
+  orchestrator), generated from info.json by `fsrpb generate-recipe --kind threat-feed`, retargeted to
+  the allow-list module (ALLOW_LIST_MODULE) by fix_feed, validated against the feed-ingest ruleset.
 
 Both collections are pinned to info.json's version and to the box's default configuration
 (no configuration UUID is written).
 
-IMPORTANT: the feed collection reads Microsoft's public Office 365 endpoints list, which is an
-allow-list of Microsoft's own addresses, not a malicious-indicator feed. Ingesting it marks
-Microsoft infrastructure as threat indicators (see README, "Data ingestion").
+IMPORTANT: the sync reads Microsoft's public Office 365 endpoints list, which is an allow-list of
+Microsoft's own service addresses and URLs. It is NOT threat intelligence. The collection writes to
+ALLOW_LIST_MODULE and never to threat_intel_feeds or indicators (assert_no_threat_intel_target).
+Other playbooks use those entries to skip blocking Microsoft services (see README, "Allow-list sync").
 
 Usage: python3 playbooks/build.py [--db PATH]
 Environment:
@@ -37,13 +38,32 @@ JSON = ROOT / "playbooks" / "playbooks.json"
 INFO = ROOT / "info.json"
 DEFAULT_DB = ROOT / ".cache" / "fsr_reference_159.db"
 
-FEED_COLLECTION_PREFIX = "Sample - "
+# The allow-list target. No FortiSOAR stock module is an allow or reference list (the stock schema
+# has threat_intel_feeds and indicators only, both threat-intelligence modules). This custom module must be
+# created on a box before the sync runs (provision_module). It is not in the stock schema.
+ALLOW_LIST_MODULE = "allow_list_entries"
+ALLOW_LIST_TAG = "AllowList"
+THREAT_INTEL_TAG = "ThreatIntel"
+COLLECTION_PREFIX = "Sample - Allow-List Sync - "
+# Words that must not appear as a write target anywhere in the envelope.
+FORBIDDEN_TARGETS = ("threat_intel_feeds", "/api/3/indicators", "/api/ingest-feeds/indicators",
+                     "upsert/indicators", "api/3/indicators/")
+# Threat-intel fields the generator adds from the ingestion configuration. An allow-list entry has none.
+THREAT_CONFIG_FIELDS = ("reputation", "tlp", "confidence", "expiry")
+THREAT_MAP_KEYS = ("tlp_map", "reputation_map", "type_of_feed_map")
+GET_TITLE = "Get Allow-List Entries"
 
 # The feed's own sample rows for the mapping preview (env_setup). Shaped like fetch_indicator output.
 FEED_SAMPLE = [
     {"value": "13.107.6.0/24", "type": "IP", "serviceArea": "Exchange"},
     {"value": "outlook.office365.com", "type": "URL", "serviceArea": "Exchange"},
 ]
+
+ALLOW_LIST_DESCRIPTION = (
+    "Allow-list sync: Microsoft Office 365 endpoints (Microsoft's own service IPs and URLs) written to the "
+    "allow_list_entries module so other playbooks can skip blocking them. NOT threat intelligence: these are "
+    "not malicious indicators. Do not use them to create threat indicators.")
+
 
 
 def fsrpb_bin() -> str:
@@ -79,7 +99,7 @@ def compile_use_cases(db: Path, tmp: Path) -> dict:
     return json.loads(out.read_text(encoding="utf-8"))
 
 
-# --- threat-feed ingestion collection ---------------------------------------------------------
+# --- allow-list sync collection (generated as a threat-feed recipe, then retargeted) ----------
 
 def generate_feed(tmp: Path) -> dict:
     out = tmp / "feed-generated.json"
@@ -92,39 +112,99 @@ def _is_fetch_and_create(wf: dict) -> bool:
     return {"fetch", "create"} <= set(wf.get("recordTags") or [])
 
 
-def fix_feed(feed: dict) -> list[str]:
+def fix_feed(feed: dict, info: dict) -> list[str]:
     """Corrections to the generator's output that this connector needs. Each one fails loudly if its
     step is missing, so a generator change cannot silently skip a fix.
 
     1. Build Feed List read vars.steps.Fetch_Indicators.indicators. The connector step's output sits
        under .data (the same convention the use-case playbooks use), so the list was always empty.
-    2. The resource's typeOfFeed looked up the picklist map with the connector's upper-case type
-       (IP, URL) against lower-case keys (ip, url). Lower-case it first.
-    3. The Fetch Indicators param limit came from the operation default (10), which would cap every
-       scheduled ingestion at 10 indicators. Ingestion takes the whole feed: limit 0.
-    4. The mapping preview sample used the generator's placeholder rows; use feed-shaped rows.
+    2. Ingestion takes the whole feed: the Fetch Indicators limit is 0 (the operation default is 10).
+    3. The mapping preview sample uses feed-shaped rows, not the generator's placeholder rows.
+    4. Allow-list target: Ingest Bulk Feed writes to the allow-list module, with the allow-list fields
+       (value, type, serviceArea, source, sourceId, sourceData). The generator's threat-intel fields
+       (typeOfFeed, tLP, reputation, confidence, expiresOn) are dropped, and the threat-intel
+       configuration (reputation, TLP, confidence, expiry and their picklist maps) is removed.
+    5. Names, descriptions and tags say allow-list sync, not threat intelligence.
     """
     applied = []
-    for wf in feed["data"][0]["workflows"]:
-        if not _is_fetch_and_create(wf):
-            continue
-        steps = {s["name"]: s for s in wf["steps"]}
-        steps["Build Feed List"]["arguments"]["data"] = (
-            "{{ vars.steps.Fetch_Indicators.data.indicators | default([]) }}")
-        applied.append("build-feed-list")
-        resource = steps["Create Record"]["arguments"]["resource"]
-        resource["typeOfFeed"] = "{{ vars.item.type | lower | resolveRange(vars.type_of_feed_map) }}"
-        applied.append("type-of-feed-lower")
-        params = steps["Fetch Indicators"]["arguments"]["params"]
-        if "limit" not in params:
-            raise SystemExit("generator output has no limit param on Fetch Indicators; review FEED_FIXES")
-        params["limit"] = 0
-        applied.append("ingest-all-limit")
-        steps["Return Sample Data"]["arguments"]["data"] = json.dumps(FEED_SAMPLE, indent=2)
-        applied.append("feed-shaped-sample")
-    if len(applied) != 4:
-        raise SystemExit("expected the Fetch and Create workflow once; generator output changed")
+    label, version = info["label"], info["version"]
+    data = feed["data"][0]
+    fc = [wf for wf in data["workflows"] if _is_fetch_and_create(wf)]
+    if len(fc) != 1 or len(data["workflows"]) != 3:
+        raise SystemExit("expected Get Indicators, Fetch and Create and Ingest; generator output changed")
+    wf_get = next(wf for wf in data["workflows"] if wf is not fc[0] and wf["name"] == "Get Indicators")
+    wf_fc = fc[0]
+    steps = {s["name"]: s for s in wf_fc["steps"]}
+
+    steps["Build Feed List"]["arguments"]["data"] = (
+        "{{ vars.steps.Fetch_Indicators.data.indicators | default([]) }}")
+    applied.append("build-feed-list")
+
+    params = steps["Fetch Indicators"]["arguments"]["params"]
+    if "limit" not in params:
+        raise SystemExit("generator output has no limit param on Fetch Indicators; review fix_feed")
+    params["limit"] = 0
+    applied.append("ingest-all-limit")
+
+    steps["Return Sample Data"]["arguments"]["data"] = json.dumps(FEED_SAMPLE, indent=2)
+    applied.append("feed-shaped-sample")
+
+    ibf = steps["Create Record"]["arguments"]
+    if ibf.get("collection") != "/api/ingest-feeds/threat_intel_feeds":
+        raise SystemExit("generator output no longer targets threat_intel_feeds on Create Record; review fix_feed")
+    ibf["collection"] = f"/api/ingest-feeds/{ALLOW_LIST_MODULE}"
+    ibf["resource"] = {
+        "value": "{{vars.item.value}}",
+        "type": "{{vars.item.type}}",
+        "serviceArea": "{{vars.item.serviceArea}}",
+        "source": label,
+        "sourceId": "{{vars.item.value}}",
+        "sourceData": "{{vars.item | toJSON}}",
+        "__replace": "",
+    }
+    applied.append("allow-list-target")
+
+    start_vars = steps["Start"]["arguments"]["step_variables"]
+    if "_configuration_schema" not in start_vars:
+        raise SystemExit("generator output has no _configuration_schema on Start; review fix_feed")
+    start_vars["_configuration_schema"] = "[]"
+    cfg = steps["Configuration"]["arguments"]
+    removed = [k for k in THREAT_CONFIG_FIELDS + THREAT_MAP_KEYS if cfg.pop(k, None) is not None]
+    if not removed:
+        raise SystemExit("generator output has no threat configuration on Configuration; review fix_feed")
+    applied.append("no-threat-config")
+
+    # names, descriptions and tags
+    wf_fc["name"] = f"> {label} > Allow-List Sync > Fetch and Create"
+    wf_fc["description"] = "Allow-list sync: fetch the Office 365 endpoint allow-list and upsert each entry. Called as a child workflow."
+    wf_get["name"] = GET_TITLE
+    wf_get["description"] = "Manually fetch the Office 365 endpoint allow-list entries. Diagnostic / on-demand. Not threat intelligence."
+    get_start = next(s for s in wf_get["steps"] if s["name"] == "Start")
+    get_start["arguments"]["title"] = f"{label}: {GET_TITLE}"
+    ingest = next(wf for wf in data["workflows"] if wf["name"].endswith("> Ingest"))
+    ingest["name"] = f"{label} > Allow-List Sync > Ingest"
+    ingest["description"] = ("Scheduled allow-list sync orchestrator for " + label + ". Maintains the per-install "
+                             "LastPullTime macro. Writes allow-list entries, not threat intelligence.")
+    data["name"] = COLLECTION_PREFIX + label + " - " + version
+    data["description"] = ALLOW_LIST_DESCRIPTION
+    data["recordTags"] = sorted(set(_retag(data.get("recordTags") or [])) | {ALLOW_LIST_TAG})
+    feed["exported_tags"] = sorted(set(_retag(feed.get("exported_tags") or [])) | {ALLOW_LIST_TAG})
+    applied.append("allow-list-names-and-tags")
     return applied
+
+
+def _retag(tags: list[str]) -> list[str]:
+    return [ALLOW_LIST_TAG if t == THREAT_INTEL_TAG else t for t in tags]
+
+
+def assert_no_threat_intel_target(envelope: dict) -> None:
+    """Refuse to write a file in which any step or collection targets threat_intel_feeds or indicators."""
+    text = json.dumps(envelope)
+    hits = [target for target in FORBIDDEN_TARGETS if target in text]
+    if hits:
+        sys.exit("threat-intel write target found in the envelope: " + ", ".join(hits))
+    if ALLOW_LIST_TAG not in text:
+        sys.exit("allow-list tag missing from the envelope; the sync is not marked")
 
 
 def pin_and_clear_config(data: list[dict], name: str, version: str) -> None:
@@ -195,16 +275,17 @@ def main(argv: list[str]) -> None:
         tmp = Path(tmp_dir)
         use_cases = compile_use_cases(db, tmp)
         feed = generate_feed(tmp)
-        applied = fix_feed(feed)
+        applied = fix_feed(feed, info)
         validate_feed(feed, tmp)
         envelope = merge(use_cases, feed)
         pin_and_clear_config(envelope["data"], name, version)
         zero_compile_times(envelope)
+        assert_no_threat_intel_target(envelope)
     text = json.dumps(envelope, indent=2, ensure_ascii=False) + "\n"
     JSON.write_text(text, encoding="utf-8")
     feed_name = feed["data"][0]["name"]
     print("wrote", JSON)
-    print("feed collection:", feed_name, "| fixes:", ", ".join(applied))
+    print("allow-list sync collection:", feed_name, "| target:", ALLOW_LIST_MODULE, "| fixes:", ", ".join(applied))
 
 
 if __name__ == "__main__":

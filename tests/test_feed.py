@@ -1,4 +1,7 @@
-"""Checks on the threat-feed ingestion collection in playbooks/playbooks.json (built by playbooks/build.py).
+"""Checks on the allow-list sync collection in playbooks/playbooks.json (built by playbooks/build.py).
+
+The sync writes Microsoft's Office 365 endpoint allow-list to the allow_list_entries module. It is not
+threat intelligence: no step writes threat_intel_feeds or indicators.
 
 Offline: reads the committed JSON, info.json and the README. The feed-ingest validator runs only when
 fsrpb is available (FSRPB_BIN or on PATH); otherwise that one test is skipped with the reason.
@@ -31,7 +34,7 @@ def envelope():
 @pytest.fixture(scope="module")
 def feed(envelope):
     matches = [c for c in envelope["data"] if c["name"].startswith("Sample - ") and SLUG in str(c.get("recordTags"))]
-    assert len(matches) == 1, "exactly one threat-feed collection expected"
+    assert len(matches) == 1, "exactly one allow-list sync collection expected"
     return matches[0]
 
 
@@ -58,32 +61,45 @@ def _all_steps(envelope):
 
 # --- collection identity and info.json -------------------------------------------------------
 
-def test_collection_name_tracks_info_version(feed):
-    assert feed["name"] == f"Sample - {INFO['label']} - {VERSION}"
+def test_version_is_2_0_3():
+    assert VERSION == "2.0.3"
+
+
+def test_collection_name_is_marked_allow_list_sync(feed):
+    assert feed["name"] == f"Sample - Allow-List Sync - {INFO['label']} - {VERSION}"
 
 
 def test_three_workflows_with_the_expected_names(feed):
     names = [w["name"] for w in feed["workflows"]]
-    assert names[0] == "Get Indicators"
-    assert names[1] == f"> {INFO['label']} > Fetch and Create"
-    assert names[2] == f"{INFO['label']} > Ingest"
+    assert names[0] == "Get Allow-List Entries"
+    assert names[1] == f"> {INFO['label']} > Allow-List Sync > Fetch and Create"
+    assert names[2] == f"{INFO['label']} > Allow-List Sync > Ingest"
 
 
-def test_info_declares_threatintel_and_scheduled_ingestion():
-    assert "ThreatIntel" in INFO["tags"]
+def test_collection_and_workflow_descriptions_say_allow_list_not_threat_intel(feed):
+    assert "allow-list" in feed["description"].lower()
+    assert "NOT threat intelligence" in feed["description"]
+    for wf in feed["workflows"]:
+        assert "threat intelligence" not in wf["description"].lower() or "not threat intelligence" in wf["description"].lower(), wf["name"]
+
+
+def test_info_declares_allow_list_and_no_threat_intel_claim():
+    assert "ThreatIntel" not in INFO["tags"]
+    assert INFO["tags"] == ["AllowList"]
     assert INFO["ingestion_supported"] is True
     assert "scheduled" in INFO["ingestion_modes"]
-    assert set(INFO["ingestion_preferences"]["modules"]) >= {"threat_intel_feeds"}
+    modules = set(INFO["ingestion_preferences"]["modules"])
+    assert modules == {"allow_list_entries"}
+    assert not modules & {"threat_intel_feeds", "indicators"}
 
 
-def test_ingestion_config_fields_are_read_by_create_record(feed):
-    names = {f["name"] for f in INFO["ingestion_config_schema"]}
-    assert names == {"reputation", "tlp", "confidence", "expiry"}
-    config = _steps(_fetch_and_create(feed))["Configuration"]["arguments"]
-    assert names <= set(config)
-    resource = json.dumps(_steps(_fetch_and_create(feed))["Create Record"]["arguments"]["resource"])
-    for var in ("vars.tlp", "vars.reputation", "vars.confidence", "vars.expiry"):
-        assert var in resource, f"Create Record does not read {var}"
+def test_no_threat_intel_configuration_remains(feed):
+    assert INFO["ingestion_config_schema"] == []
+    fc = _fetch_and_create(feed)
+    config = _steps(fc)["Configuration"]["arguments"]
+    for key in ("reputation", "tlp", "confidence", "expiry", "tlp_map", "reputation_map", "type_of_feed_map"):
+        assert key not in config, key
+    assert _steps(fc)["Start"]["arguments"]["step_variables"]["_configuration_schema"] == "[]"
 
 
 # --- pins and box-specific values -------------------------------------------------------------
@@ -121,7 +137,7 @@ def test_fetch_step_params_match_the_typed_input_model(envelope, feed):
         assert set(params) <= fields, step["name"]
         if not any(isinstance(v, str) and "{{" in v for v in params.values()):
             FetchIndicatorIn.model_validate(params)
-    get_params = _steps(_wf(feed, "Get Indicators"))["Fetch Indicators"]["arguments"]["params"]
+    get_params = _steps(_wf(feed, "Get Allow-List Entries"))["Fetch Indicators"]["arguments"]["params"]
     assert FetchIndicatorIn.model_validate(get_params).indicator_type == "Both"
 
 
@@ -138,23 +154,44 @@ def test_build_list_reads_the_connector_output_under_data(feed):
 
 
 def test_ingest_bulk_feed_resource_fields_and_bulk_loop(feed):
+    seen = 0
     for wf in feed["workflows"]:
         for step in wf["steps"]:
             if step.get("stepType", "").endswith(IBF_STEP_TYPE):
+                seen += 1
                 args = step["arguments"]
                 resource = args["resource"]
-                for field in ("value", "source", "sourceId", "sourceData"):
+                for field in ("value", "type", "serviceArea", "source", "sourceId", "sourceData"):
                     assert field in resource, field
                 assert args["for_each"]["__bulk"] is True
                 assert args["when"], "IBF step needs a when guard"
-                assert args["collection"] == "/api/ingest-feeds/threat_intel_feeds"
+                assert args["collection"] == "/api/ingest-feeds/allow_list_entries"
+    assert seen == 1
 
 
-def test_type_of_feed_lookup_matches_the_connector_type_values(feed):
+def test_allow_list_resource_carries_no_threat_intel_fields(feed):
     resource = _steps(_fetch_and_create(feed))["Create Record"]["arguments"]["resource"]
-    assert "vars.item.type | lower" in resource["typeOfFeed"]
-    tif_map = _steps(_fetch_and_create(feed))["Configuration"]["arguments"]["type_of_feed_map"]
-    assert "'ip':" in tif_map and "'url':" in tif_map
+    for field in ("typeOfFeed", "tLP", "reputation", "confidence", "expiresOn"):
+        assert field not in resource, field
+
+
+def test_no_step_writes_threat_intel(envelope):
+    """Nothing in the envelope targets threat_intel_feeds or indicators, as a collection or a module."""
+    forbidden = ("threat_intel_feeds", "/api/3/indicators", "/api/ingest-feeds/indicators", "upsert/indicators")
+    for coll, wf, step in _all_steps(envelope):
+        args = step.get("arguments") or {}
+        target = " ".join(str(args.get(k, "")) for k in ("collection", "resource", "workflowReference"))
+        for bad in forbidden:
+            assert bad not in target, (coll["name"], wf["name"], step["name"], bad)
+    text = json.dumps(envelope)
+    for bad in forbidden:
+        assert bad not in text, bad
+
+
+def test_allow_list_target_is_the_only_sync_write(feed):
+    ibf_targets = {s["arguments"]["collection"] for wf in feed["workflows"] for s in wf["steps"]
+                   if s.get("stepType", "").endswith(IBF_STEP_TYPE)}
+    assert ibf_targets == {"/api/ingest-feeds/allow_list_entries"}
 
 
 def test_ingest_invokes_the_fetch_and_create_child(feed):
@@ -217,11 +254,16 @@ def test_feed_ingest_validator_reports_no_fail_level_issues(feed, tmp_path):
     assert [i for i in issues if i.get("severity") == "fail"] == []
 
 
-def test_readme_carries_the_false_positive_caveat():
+def test_readme_leads_with_the_allow_list_caveat():
     text = (REPO / "README.md").read_text()
-    assert "Data ingestion" in text
-    assert "allow-list" in text and "false positive" in text.lower()
+    assert "Allow-list sync" in text
+    assert "not threat intelligence" in text.lower()
+    assert "allow_list_entries" in text
+    assert "threat_intel_feeds" in text  # named only to say it is not written
+    assert text.index("not threat intelligence") < text.index("Setup and live proof")
 
 
-def test_release_notes_have_the_2_0_2_entry():
-    assert "## 2.0.2" in (REPO / "release_notes.md").read_text()
+def test_release_notes_have_the_2_0_3_entry():
+    notes = (REPO / "release_notes.md").read_text()
+    assert "## 2.0.3" in notes
+    assert "allow-list" in notes.lower()
