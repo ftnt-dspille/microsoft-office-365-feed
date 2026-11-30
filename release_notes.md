@@ -1,5 +1,11 @@
 # Microsoft Office 365 Feed v2 release notes
 
+## 2.0.2
+
+- Data ingestion: a threat-feed collection (Get Indicators, the Fetch and Create child, the Ingest orchestrator) writes the endpoints into threat_intel_feeds. Configuration: Reputation (default Good), TLP (White), Confidence (75), Maximum Age in days (30). The feed is Microsoft's allow-list, not a threat feed: read the caveat in the README ("Data ingestion") before enabling it.
+- Fix: the feed version is compared by its UTC day. The update counter in the version (yyyymmddnn) was read as an hour, which raised above 23.
+- Fix: last_pull_time accepts ISO 8601 with an offset and microseconds, the form the ingestion writes back; a value without an offset is read as UTC.
+
 ## 2.0.1
 
 - Fetch Indicator: Indicator Type defaults to Both (the connector default), Limit defaults to 10 and is a number, and every parameter has a description and tooltip. Region and services stay in the connector configuration; no playbook changes.

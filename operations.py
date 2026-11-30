@@ -6,6 +6,10 @@ Changes from the 1.0.0 stock connector:
 - build_urls_dict used a mutable default argument; fixed.
 - A region with no matching feed version raised IndexError; now a ConnectorError.
 - verify_ssl defaulted to False in fetch_indicator but True in the config; now True.
+- 2.0.2: the feed version was compared in the box's local time zone, read its update counter
+  (the last two digits) as an hour, and last_pull_time accepted only a literal Z form. The
+  threat-feed ingestion writes back arrow's isoformat() (with a +00:00 offset and microseconds),
+  which the old parser rejected; all fixed. The version is compared by its UTC day.
 - New generic execute_api_request, restricted to the public feed's /version and
   /endpoints paths. The feed is anonymous, so no auth is attached.
 """
@@ -87,18 +91,36 @@ def get_versions(region, verify):
 
 
 def _version_ts(latest):
-    return int(datetime.datetime.strptime(str(latest), '%Y%m%d%H').timestamp())
+    """Midnight UTC of the feed version's day.
+
+    The version is yyyymmddnn, where nn counts the updates that day. Only the date is used:
+    strptime with %H read nn as an hour, so nn above 23 raised, and a naive parse read the
+    box's local zone. Same-day updates cannot be told apart from the version alone.
+    """
+    return int(datetime.datetime.strptime(str(latest)[:8], '%Y%m%d')
+               .replace(tzinfo=datetime.timezone.utc).timestamp())
 
 
 def _pull_ts(last_pull_time):
-    """Accept an epoch number, a numeric string, or the ISO form stock used."""
+    """Accept an epoch number, a numeric string, or ISO 8601.
+
+    ISO 8601 covers the forms the platform writes back: a trailing Z, or an offset with
+    microseconds (what arrow's isoformat() produces, e.g. 2099-01-01T00:00:00.123456+00:00).
+    A value without an offset is read as UTC.
+    """
     if isinstance(last_pull_time, (int, float)):
         return float(last_pull_time)
     text = str(last_pull_time).strip()
     try:
         return float(text)
     except ValueError:
-        return datetime.datetime.strptime(text, '%Y-%m-%dT%H:%M:%SZ').timestamp()
+        pass
+    if text[-1:] in ('Z', 'z'):
+        text = text[:-1] + '+00:00'
+    parsed = datetime.datetime.fromisoformat(text)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=datetime.timezone.utc)
+    return parsed.timestamp()
 
 
 def fetch_indicator(config, params, **kwargs):

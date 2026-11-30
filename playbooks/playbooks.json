@@ -3,6 +3,11 @@
   "macros": [],
   "exported_tags": [
     "Microsoft",
+    "ThreatIntel",
+    "create",
+    "dataingestion",
+    "fetch",
+    "ingest",
     "microsoft-office-365-feed-v2",
     "use-case"
   ],
@@ -37,7 +42,7 @@
             "limit"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795887298,
+          "lastModifyDate": 0,
           "collection": "/api/3/workflow_collections/369ba70a-15e9-5a54-9a28-dcbcf4fab0b2",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9b518962-1be0-5d39-b079-55be67989583",
@@ -106,14 +111,14 @@
               "arguments": {
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "fetch_indicator",
-                "config": "c6efe1e5-c7cc-461b-a24d-603a528c660b",
+                "config": "",
                 "params": {
                   "indicator_type": "{{ vars.input.params.indicator_type }}",
                   "last_pull_time": "{{ vars.input.params.last_pull_time }}",
                   "limit": "{{ vars.input.params.limit }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"region\": \"Worldwide\",\n    \"lastUpdated\": \"2026103000\",\n    \"feedURL\": \"https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>\",\n    \"indicators\": [\n      {\n        \"value\": \"13.107.6.0/24\",\n        \"type\": \"IP\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      },\n      {\n        \"value\": \"outlook.office365.com\",\n        \"type\": \"URL\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      }\n    ],\n    \"count\": 2,\n    \"up_to_date\": false\n  }\n}",
-                "version": "2.0.1",
+                "version": "2.0.2",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Fetch Indicators",
                 "step_variables": [],
@@ -263,7 +268,7 @@
             "endpoint"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795887298,
+          "lastModifyDate": 0,
           "collection": "/api/3/workflow_collections/369ba70a-15e9-5a54-9a28-dcbcf4fab0b2",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/e2255312-6613-52b6-ab2a-1c10609ff282",
@@ -324,12 +329,12 @@
               "arguments": {
                 "connector": "microsoft-office-365-feed-v2",
                 "operation": "execute_api_request",
-                "config": "c6efe1e5-c7cc-461b-a24d-603a528c660b",
+                "config": "",
                 "params": {
                   "endpoint": "{{ vars.input.params.endpoint }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"status_code\": 200,\n    \"body\": {\n      \"instance\": \"Worldwide\",\n      \"serviceArea\": \"O365Default\",\n      \"latest\": \"2026103000\"\n    }\n  }\n}",
-                "version": "2.0.1",
+                "version": "2.0.2",
                 "name": "Microsoft Office 365 Feed (v2)",
                 "operationTitle": "Execute API Request",
                 "step_variables": [],
@@ -463,6 +468,484 @@
           "uuid": "c50c2c4d-482d-5ed8-9cd5-ec3a23a1d9d2",
           "owners": [],
           "isPrivate": false
+        }
+      ]
+    },
+    {
+      "@type": "WorkflowCollection",
+      "name": "Sample - Microsoft Office 365 Feed (v2) - 2.0.2",
+      "description": "Sample playbooks for Microsoft Office 365 Feed (v2). Clone these into a separate collection before customizing -- the sample collection is replaced on connector upgrade.",
+      "visible": true,
+      "uuid": "9eebb37f-2626-5ece-9200-e6075f720800",
+      "recordTags": [
+        "microsoft-office-365-feed-v2",
+        "ThreatIntel"
+      ],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "Get Indicators",
+          "description": "Manually fetch indicators from Microsoft Office 365 Feed (v2). Diagnostic / on-demand.",
+          "isActive": true,
+          "debug": true,
+          "parameters": [],
+          "synchronous": false,
+          "triggerStep": "/api/3/workflow_steps/13e010a5-e833-53a4-9296-8379b0d2e190",
+          "uuid": "7f75d458-6212-5718-be31-90b8671d087e",
+          "recordTags": [
+            "microsoft-office-365-feed-v2"
+          ],
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "arguments": {
+                "route": "80c984b5-e3f4-5f2b-9c5a-02a64b6bd095",
+                "title": "Microsoft Office 365 Feed (v2): Get Indicators",
+                "resources": [
+                  "alerts"
+                ],
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "executeButtonText": "Fetch",
+                "noRecordExecution": true,
+                "singleRecordExecution": false
+              },
+              "top": "40",
+              "left": "40",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "uuid": "13e010a5-e833-53a4-9296-8379b0d2e190"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch Indicators",
+              "arguments": {
+                "name": "Microsoft Office 365 Feed (v2)",
+                "config": "",
+                "params": {
+                  "indicator_type": "Both"
+                },
+                "version": "2.0.2",
+                "connector": "microsoft-office-365-feed-v2",
+                "operation": "fetch_indicator",
+                "operationTitle": "Fetch Indicators",
+                "pickFromTenant": false,
+                "step_variables": []
+              },
+              "top": "200",
+              "left": "300",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "uuid": "70295504-213f-516f-ac07-5aa515f9b120"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Fetch",
+              "sourceStep": "/api/3/workflow_steps/13e010a5-e833-53a4-9296-8379b0d2e190",
+              "targetStep": "/api/3/workflow_steps/70295504-213f-516f-ac07-5aa515f9b120",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "95469777-6a22-5ce1-9c6b-53a4387c5e72"
+            }
+          ]
+        },
+        {
+          "@type": "Workflow",
+          "name": "> Microsoft Office 365 Feed (v2) > Fetch and Create",
+          "description": "Fetch and create indicators from Microsoft Office 365 Feed (v2). Called as a child workflow.",
+          "isActive": true,
+          "debug": true,
+          "parameters": [
+            "lastPullTime"
+          ],
+          "synchronous": false,
+          "triggerStep": "/api/3/workflow_steps/736be66b-1daf-5f0e-a10e-88b58cb3fcb1",
+          "uuid": "3fe7e31e-86a4-5242-954d-109c7952e54e",
+          "recordTags": [
+            "dataingestion",
+            "fetch",
+            "create",
+            "microsoft-office-365-feed-v2"
+          ],
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "arguments": {
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  },
+                  "_configuration_schema": "[{\"title\": \"Reputation\", \"name\": \"reputation\", \"type\": \"select\", \"required\": true, \"options\": [\"Good\", \"Suspicious\", \"Malicious\", \"No Reputation Available\", \"TBD\"], \"value\": \"Good\", \"tooltip\": \"Office 365 endpoints are Microsoft's own allow-list entries, so Good is the default.\"}, {\"title\": \"TLP\", \"name\": \"tlp\", \"type\": \"select\", \"options\": [\"Red\", \"Amber\", \"Green\", \"White\"], \"value\": \"White\", \"tooltip\": \"The feed is public Microsoft documentation.\"}, {\"title\": \"Confidence\", \"name\": \"confidence\", \"type\": \"integer\", \"value\": 75}, {\"title\": \"Maximum Age (in days)\", \"name\": \"expiry\", \"type\": \"integer\", \"value\": 30}]"
+                }
+              },
+              "top": "40",
+              "left": "40",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "uuid": "736be66b-1daf-5f0e-a10e-88b58cb3fcb1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Configuration",
+              "arguments": {
+                "reputation": "Good",
+                "tlp": "White",
+                "confidence": 75,
+                "expiry": 30,
+                "tlp_map": "{'Red': {{'TrafficLightProtocol' | picklist('Red') }}, 'Amber': {{'TrafficLightProtocol' | picklist('Amber') }}, 'Green': {{'TrafficLightProtocol' | picklist('Green') }}, 'White': {{'TrafficLightProtocol' | picklist('White') }}}",
+                "reputation_map": "{'Good': {{'IndicatorReputation' | picklist('Good') }}, 'Malicious': {{'IndicatorReputation' | picklist('Malicious') }}, 'Suspicious': {{'IndicatorReputation' | picklist('Suspicious') }}, 'TBD': {{'IndicatorReputation' | picklist('TBD') }}, 'No Reputation Available': {{'IndicatorReputation' | picklist('No Reputation Available') }}}",
+                "type_of_feed_map": "{'ip': {{'ThreatIntelFeedType' | picklist('IPv4 Address') }}, 'domain': {{'ThreatIntelFeedType' | picklist('Domain') }}, 'url': {{'ThreatIntelFeedType' | picklist('URL') }}, 'hash': {{'ThreatIntelFeedType' | picklist('FileHash-SHA256') }}, 'vulnerability': {{'ThreatIntelFeedType' | picklist('CVE') }}}"
+              },
+              "top": "160",
+              "left": "40",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "uuid": "2d74e0f0-2f05-5796-b7e8-6029446722d4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Is Data Only For Mapping",
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Yes For Mapping",
+                    "step_iri": "/api/3/workflow_steps/316025c0-d4ed-593b-b477-335b8a806fbf",
+                    "condition": "{{ vars.request.env_setup == true }}",
+                    "step_name": "Return Sample Data"
+                  },
+                  {
+                    "option": "No For Ingestion",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/8fcef591-4a61-5d1e-9f19-b9f195612fc7",
+                    "step_name": "Fetch Indicators"
+                  }
+                ]
+              },
+              "top": "300",
+              "left": "40",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "uuid": "6825f546-30a8-5de4-a4d2-637795041086"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Return Sample Data",
+              "arguments": {
+                "data": "[\n  {\n    \"value\": \"13.107.6.0/24\",\n    \"type\": \"IP\",\n    \"serviceArea\": \"Exchange\"\n  },\n  {\n    \"value\": \"outlook.office365.com\",\n    \"type\": \"URL\",\n    \"serviceArea\": \"Exchange\"\n  }\n]"
+              },
+              "top": "300",
+              "left": "320",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "uuid": "316025c0-d4ed-593b-b477-335b8a806fbf"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch Indicators",
+              "arguments": {
+                "name": "Microsoft Office 365 Feed (v2)",
+                "config": "",
+                "params": {
+                  "indicator_type": "Both",
+                  "last_pull_time": "{{vars.input.params.lastPullTime}}",
+                  "limit": 0
+                },
+                "version": "2.0.2",
+                "connector": "microsoft-office-365-feed-v2",
+                "operation": "fetch_indicator",
+                "operationTitle": "Fetch Indicators",
+                "pickFromTenant": false,
+                "step_variables": []
+              },
+              "top": "300",
+              "left": "600",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "uuid": "8fcef591-4a61-5d1e-9f19-b9f195612fc7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Build Feed List",
+              "arguments": {
+                "data": "{{ vars.steps.Fetch_Indicators.data.indicators | default([]) }}",
+                "currentPullTime": "{{ arrow.utcnow().isoformat() }}"
+              },
+              "top": "440",
+              "left": "600",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "uuid": "363297c7-e357-5386-b65a-c7a0feb54d89"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Create Record",
+              "arguments": {
+                "when": "{{vars.data | length > 0}}",
+                "for_each": {
+                  "item": "{{vars.data}}",
+                  "__bulk": true,
+                  "condition": "",
+                  "batch_size": 100
+                },
+                "resource": {
+                  "value": "{{vars.item.value}}",
+                  "typeOfFeed": "{{ vars.item.type | lower | resolveRange(vars.type_of_feed_map) }}",
+                  "source": "Microsoft Office 365 Feed (v2)",
+                  "sourceId": "{{vars.item.value}}",
+                  "tLP": "{% if vars.tlp %}{{ vars.tlp | resolveRange(vars.tlp_map) }}{% else %}None{% endif %}",
+                  "reputation": "{% if vars.reputation %}{{ vars.reputation | resolveRange(vars.reputation_map) }}{% else %}None{% endif %}",
+                  "confidence": "{% if vars.confidence %}{{ vars.confidence }}{% else %}{{ (vars.item.score | int) }}{% endif %}",
+                  "expiresOn": "{% if vars.expiry %}{{ arrow.utcnow().int_timestamp + (vars.expiry | int)*24*60*60 }}{% else %}None{% endif %}",
+                  "sourceData": "{{vars.item | toJSON}}",
+                  "description": "{% if vars.item.risk_string %}Microsoft Office 365 Feed (v2): {{vars.item.risk_string}}{% else %}Microsoft Office 365 Feed (v2) indicator{% endif %}",
+                  "__replace": ""
+                },
+                "_showJson": false,
+                "collection": "/api/ingest-feeds/threat_intel_feeds",
+                "__recommend": [],
+                "step_variables": []
+              },
+              "top": "560",
+              "left": "600",
+              "stepType": "/api/3/workflow_step_types/7b221880-716b-4726-a2ca-5e568d330b3e",
+              "uuid": "2bdb0007-9be6-51f6-b1e7-d3ed1d17e536"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Save Result",
+              "arguments": {
+                "currentPullTime": "{{vars.currentPullTime}}"
+              },
+              "top": "680",
+              "left": "600",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "uuid": "615f697c-5d4d-5643-b180-92d174b96f8c"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Configuration",
+              "sourceStep": "/api/3/workflow_steps/736be66b-1daf-5f0e-a10e-88b58cb3fcb1",
+              "targetStep": "/api/3/workflow_steps/2d74e0f0-2f05-5796-b7e8-6029446722d4",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "cd2576d2-ba8f-5551-9fc3-043285de95a6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Configuration -> Decision",
+              "sourceStep": "/api/3/workflow_steps/2d74e0f0-2f05-5796-b7e8-6029446722d4",
+              "targetStep": "/api/3/workflow_steps/6825f546-30a8-5de4-a4d2-637795041086",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "cd5e46a1-229a-5a52-9df0-8a93e05d4529"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Decision -> Sample",
+              "sourceStep": "/api/3/workflow_steps/6825f546-30a8-5de4-a4d2-637795041086",
+              "targetStep": "/api/3/workflow_steps/316025c0-d4ed-593b-b477-335b8a806fbf",
+              "label": "Yes For Mapping",
+              "isExecuted": false,
+              "uuid": "6933a51a-f77e-50b6-90fc-fd435bdab5bc"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Decision -> Fetch",
+              "sourceStep": "/api/3/workflow_steps/6825f546-30a8-5de4-a4d2-637795041086",
+              "targetStep": "/api/3/workflow_steps/8fcef591-4a61-5d1e-9f19-b9f195612fc7",
+              "label": "No For Ingestion",
+              "isExecuted": false,
+              "uuid": "857f5f50-6b03-5ef2-958e-17e5a2449da1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Fetch -> Build",
+              "sourceStep": "/api/3/workflow_steps/8fcef591-4a61-5d1e-9f19-b9f195612fc7",
+              "targetStep": "/api/3/workflow_steps/363297c7-e357-5386-b65a-c7a0feb54d89",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "c386d36b-b0c6-52b9-ac91-17301fcc6895"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Build -> Create",
+              "sourceStep": "/api/3/workflow_steps/363297c7-e357-5386-b65a-c7a0feb54d89",
+              "targetStep": "/api/3/workflow_steps/2bdb0007-9be6-51f6-b1e7-d3ed1d17e536",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "b178341a-9c9c-5092-85d4-d109a4d61d84"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Create -> Save",
+              "sourceStep": "/api/3/workflow_steps/2bdb0007-9be6-51f6-b1e7-d3ed1d17e536",
+              "targetStep": "/api/3/workflow_steps/615f697c-5d4d-5643-b180-92d174b96f8c",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "6a4b625c-6a14-512e-8ed1-d22ecbafad47"
+            }
+          ]
+        },
+        {
+          "@type": "Workflow",
+          "name": "Microsoft Office 365 Feed (v2) > Ingest",
+          "description": "Scheduled ingestion orchestrator for Microsoft Office 365 Feed (v2). Maintains per-install LastPullTime macro.",
+          "isActive": true,
+          "debug": true,
+          "parameters": [],
+          "synchronous": false,
+          "triggerStep": "/api/3/workflow_steps/27818e3a-e00d-5e9d-ae4d-9a7e0c75b395",
+          "uuid": "6e941e5e-f8f3-5e3a-988e-d917c6d62e71",
+          "recordTags": [
+            "dataingestion",
+            "ingest",
+            "microsoft-office-365-feed-v2"
+          ],
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "arguments": {
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  }
+                }
+              },
+              "top": "20",
+              "left": "20",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "uuid": "27818e3a-e00d-5e9d-ae4d-9a7e0c75b395"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Configuration",
+              "arguments": {
+                "fetchTime": "0",
+                "pullTimeMacro": "MicrosoftOffice365FeedV2LastPullTime_{{vars['audit_info']['cyops_playbook_iri'].split('/')[-1].replace('-','_')}}"
+              },
+              "top": "100",
+              "left": "180",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "uuid": "c3d1fe5e-11e9-59dd-bc4e-e27639b2c572"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Macro Value",
+              "arguments": {
+                "params": {
+                  "iri": "/api/wf/api/dynamic-variable/?name={{vars.pullTimeMacro}}",
+                  "body": "",
+                  "method": "GET"
+                },
+                "version": "3.2.0",
+                "connector": "cyops_utilities",
+                "operation": "make_cyops_request",
+                "operationTitle": "FSR: Make FortiSOAR API Call",
+                "step_variables": []
+              },
+              "top": "180",
+              "left": "380",
+              "stepType": "/api/3/workflow_step_types/0109f35d-090b-4a2b-bd8a-94cbc3508562",
+              "uuid": "1ebdd4c3-740b-5e71-8f9c-79df8bc2f801"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Extract Value from Response",
+              "arguments": {
+                "lastPullTime": "{% if (vars.steps.Get_Macro_Value.data['hydra:member'] | length) > 0 %}{{ vars.steps.Get_Macro_Value.data['hydra:member'][0].value }}{% else %}0{% endif %}"
+              },
+              "top": "260",
+              "left": "560",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "uuid": "8640b9b4-d050-528f-ad06-c133e972d2ea"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch Indicators",
+              "arguments": {
+                "arguments": {
+                  "lastPullTime": "{{vars.lastPullTime}}"
+                },
+                "apply_async": false,
+                "step_variables": [],
+                "workflowReference": "/api/3/workflows/3fe7e31e-86a4-5242-954d-109c7952e54e"
+              },
+              "top": "360",
+              "left": "760",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "uuid": "f3a54275-a066-53bd-b222-f06a4d1e4e44"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Update Pull Time",
+              "arguments": {
+                "params": {
+                  "macro": "{{vars.pullTimeMacro}}",
+                  "value": "{{vars.steps.Fetch_Indicators.currentPullTime}}"
+                },
+                "version": "3.2.0",
+                "connector": "cyops_utilities",
+                "operation": "updatemacro",
+                "operationTitle": "CyOPs: Update Macro",
+                "step_variables": []
+              },
+              "top": "460",
+              "left": "960",
+              "stepType": "/api/3/workflow_step_types/0109f35d-090b-4a2b-bd8a-94cbc3508562",
+              "uuid": "d01c6bef-0c1e-5a45-89ff-8069741c07d8"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Configuration",
+              "sourceStep": "/api/3/workflow_steps/27818e3a-e00d-5e9d-ae4d-9a7e0c75b395",
+              "targetStep": "/api/3/workflow_steps/c3d1fe5e-11e9-59dd-bc4e-e27639b2c572",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "0418b654-5b73-5b7b-90ba-af3a07af8e84"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Configuration -> Get Macro",
+              "sourceStep": "/api/3/workflow_steps/c3d1fe5e-11e9-59dd-bc4e-e27639b2c572",
+              "targetStep": "/api/3/workflow_steps/1ebdd4c3-740b-5e71-8f9c-79df8bc2f801",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "205912f6-647d-506e-8364-60d402c01220"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Macro -> Extract",
+              "sourceStep": "/api/3/workflow_steps/1ebdd4c3-740b-5e71-8f9c-79df8bc2f801",
+              "targetStep": "/api/3/workflow_steps/8640b9b4-d050-528f-ad06-c133e972d2ea",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "6ff5332c-e38b-5dbb-bd1a-34f79308cec5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Extract -> Invoke",
+              "sourceStep": "/api/3/workflow_steps/8640b9b4-d050-528f-ad06-c133e972d2ea",
+              "targetStep": "/api/3/workflow_steps/f3a54275-a066-53bd-b222-f06a4d1e4e44",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "78ced756-ddf9-53c0-8fb7-d92567ae490f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Invoke -> Update Macro",
+              "sourceStep": "/api/3/workflow_steps/f3a54275-a066-53bd-b222-f06a4d1e4e44",
+              "targetStep": "/api/3/workflow_steps/d01c6bef-0c1e-5a45-89ff-8069741c07d8",
+              "label": null,
+              "isExecuted": false,
+              "uuid": "2d2f880b-b36c-5bc9-b676-9318bf1aee6d"
+            }
+          ]
         }
       ]
     }

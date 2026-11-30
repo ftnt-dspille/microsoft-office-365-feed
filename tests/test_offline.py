@@ -180,6 +180,47 @@ def test_health(cfg):
     assert operations.check_health_ex(cfg) is True
 
 
+# --- incremental pulls (2.0.2) --------------------------------------------
+
+@pytest.mark.parametrize("stamp", [
+    "2099-01-01T00:00:00Z",
+    "2099-01-01T00:00:00+00:00",
+    "2099-01-01T00:00:00.123456+00:00",
+])
+def test_iso_pull_time_forms_are_accepted(cfg, stamp):
+    # arrow's isoformat() (the value the ingestion writes back) carries an offset and microseconds.
+    out = operations.fetch_indicator(cfg, {"indicator_type": "Both", "last_pull_time": stamp})
+    assert out["up_to_date"] is True
+
+
+def test_iso_pull_time_in_the_past_refreshes(cfg):
+    out = operations.fetch_indicator(cfg, {"indicator_type": "Both",
+                                           "last_pull_time": "2000-01-01T00:00:00.000001+00:00"})
+    assert out["up_to_date"] is False and out["count"] > 0
+
+
+def test_naive_iso_pull_time_is_utc(cfg):
+    out = operations.fetch_indicator(cfg, {"indicator_type": "Both", "last_pull_time": "2099-01-01T00:00:00"})
+    assert out["up_to_date"] is True
+
+
+def test_bad_pull_time_is_connector_error(cfg):
+    with pytest.raises(ConnectorError):
+        operations.fetch_indicator(cfg, {"indicator_type": "Both", "last_pull_time": "last tuesday"})
+
+
+def test_feed_version_is_compared_in_utc():
+    import calendar
+    assert operations._version_ts("2026103000") == calendar.timegm((2026, 10, 30, 0, 0, 0))
+    assert operations._pull_ts("2026-10-30T00:00:00+00:00") == calendar.timegm((2026, 10, 30, 0, 0, 0))
+
+
+def test_feed_version_update_counter_above_23_parses():
+    # nn is the update counter for the day; it was read as an hour, so 24 and up raised.
+    import calendar
+    assert operations._version_ts("2026103024") == calendar.timegm((2026, 10, 30, 0, 0, 0))
+
+
 # --- contract --------------------------------------------------------------
 
 def test_every_live_mock_matches_its_model():

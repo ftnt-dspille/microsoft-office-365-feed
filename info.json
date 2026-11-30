@@ -1,7 +1,7 @@
 {
   "name": "microsoft-office-365-feed-v2",
   "label": "Microsoft Office 365 Feed (v2)",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Microsoft Office 365 endpoint feed (public, anonymous). Fetches IP and URL indicators by region and service area, incremental pulls by feed version, and a generic read-only execute_api_request limited to the public endpoints feed.",
   "publisher": "Fortinet",
   "cs_approved": true,
@@ -19,6 +19,48 @@
       "indicators"
     ]
   },
+  "ingestion_config_schema": [
+    {
+      "title": "Reputation",
+      "name": "reputation",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Good",
+        "Suspicious",
+        "Malicious",
+        "No Reputation Available",
+        "TBD"
+      ],
+      "value": "Good",
+      "tooltip": "Office 365 endpoints are Microsoft's own allow-list entries, so Good is the default."
+    },
+    {
+      "title": "TLP",
+      "name": "tlp",
+      "type": "select",
+      "options": [
+        "Red",
+        "Amber",
+        "Green",
+        "White"
+      ],
+      "value": "White",
+      "tooltip": "The feed is public Microsoft documentation."
+    },
+    {
+      "title": "Confidence",
+      "name": "confidence",
+      "type": "integer",
+      "value": 75
+    },
+    {
+      "title": "Maximum Age (in days)",
+      "name": "expiry",
+      "type": "integer",
+      "value": 30
+    }
+  ],
   "tags": [
     "ThreatIntel"
   ],

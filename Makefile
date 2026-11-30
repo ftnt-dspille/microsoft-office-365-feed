@@ -2,6 +2,8 @@
 #   make test                     offline pytest with a coverage gate (no network)
 #   make seed                     nothing to seed: the feed is public and anonymous
 #   make live INSTANCE=<alias>    live run on one FortiSOAR box (instance is required)
+#   make ingestion-setup INSTANCE=<alias>  set up the Data Ingestion wizard (schedule left DISABLED)
+#   make ingestion INSTANCE=<alias>       live proof of the ingestion collection (writes threat indicators)
 # Setup: see README "Setting up a test environment".
 
 VENV ?= .venv
@@ -12,7 +14,7 @@ COV_MIN ?= 80
 INSTANCE ?=
 LIVE_ENV ?=
 
-.PHONY: setup test seed live
+.PHONY: setup test seed live ingestion-setup ingestion
 
 setup: $(VENV)/.installed
 
@@ -30,3 +32,11 @@ seed: setup
 live: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make live INSTANCE=<pyfsr-alias>" >&2; exit 2; }
 	$(LIVE_ENV) $(PYTHON) -m pyfsr.connector_live --instance $(INSTANCE)
+
+ingestion-setup: setup
+	@test -n "$(INSTANCE)" || { echo "usage: make ingestion-setup INSTANCE=<pyfsr-alias>" >&2; exit 2; }
+	env PYFSR_INSTANCE=$(INSTANCE) $(PYTHON) tools/ingestion_setup.py
+
+ingestion: setup
+	@test -n "$(INSTANCE)" || { echo "usage: make ingestion INSTANCE=<pyfsr-alias>" >&2; exit 2; }
+	env PYFSR_INSTANCE=$(INSTANCE) $(PYTHON) tools/live_ingestion.py
