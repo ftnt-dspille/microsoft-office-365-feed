@@ -6,7 +6,7 @@
   "publisher": "Fortinet",
   "cs_approved": true,
   "cs_compatible": true,
-  "category": "Threat Intelligence",
+  "category": "Network Security",
   "icon_small_name": "office365_feed_32x32.png",
   "icon_large_name": "office365_feed_80x80.png",
   "ingestion_supported": true,
