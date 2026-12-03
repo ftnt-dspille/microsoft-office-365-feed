@@ -7,8 +7,8 @@
   "cs_approved": true,
   "cs_compatible": true,
   "category": "Network Security",
-  "icon_small_name": "office365_feed_32x32.png",
-  "icon_large_name": "office365_feed_80x80.png",
+  "icon_small_name": "small.png",
+  "icon_large_name": "large.png",
   "ingestion_supported": true,
   "ingestion_modes": [
     "scheduled"
