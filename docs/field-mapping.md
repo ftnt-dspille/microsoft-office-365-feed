@@ -1,3 +1,20 @@
+---
+title: 'Field mapping: office-365-feed ingestion to SOAR alerts'
+category: connectors
+status: reference
+source: hand-written
+topics:
+- field-mapping
+- ingestion
+- data-ingestion
+- alerts
+- office-365-feed
+summary: 'What the office-365-feed ingestion playbook maps into the FortiSOAR alerts
+  module: mapped fields with the approved type/status maps and sourceId prefixes,
+  the full unmapped vendor-field inventory preserved in sourcedata, and the mapping
+  decisions.'
+---
+
 # Field mapping: Microsoft Office 365 Feed v2 → allow_list_entry records
 
 What the allow-list sync collection maps from Microsoft's public endpoints feed
