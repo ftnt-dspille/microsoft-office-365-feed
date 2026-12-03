@@ -1,7 +1,7 @@
 # Field mapping: Microsoft Office 365 Feed v2 → allow_list_entry records
 
 What the allow-list sync collection maps from Microsoft's public endpoints feed
-into the FortiSOAR `allow_list_entry` module (not `alerts` — this connector
+into the FortiSOAR `allow_list_entry` module (not `alerts`: this connector
 ingests Microsoft's own service endpoints as allow-list entries, never threat
 intelligence), and what it deliberately leaves in the raw payload. Evidence
 basis: the compiled Create Record step in `playbooks/playbooks.json` and every
@@ -17,7 +17,7 @@ threat-feed` retargeted to `allow_list_entry` and compiled by `playbooks/build.p
 | `type` | `type` | `endpoint` (the feed's record type) |
 | `serviceArea` | `serviceArea` | the service-area tag (Exchange / SharePoint / Skype / Common) |
 | `source` | constant | "Microsoft Office 365 Feed (v2)" |
-| `sourceId` | `value` | natural upsert key — the endpoint identifies itself; bulk create (`__bulk`, batches of 100) |
+| `sourceId` | `value` | natural upsert key: the endpoint identifies itself; bulk create (`__bulk`, batches of 100) |
 | `sourceData` | full feed item JSON | the complete vendor payload |
 
 ## Unmapped feed fields (all preserved in `sourceData`)
