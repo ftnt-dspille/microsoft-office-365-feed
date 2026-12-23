@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "name": "microsoft-office-365-feed-v2",
+  "version": "2.0.4",
+  "vendor": "Microsoft 365 endpoints web service (public feed, no sign-in)",
+  "product": "Microsoft Office 365 Feed (v2)",
+  "connector": "pull-office-365-endpoint-ips-and-urls-as-indicators",
+  "operations": [
+    "fetch_indicator",
+    "execute_api_request"
+  ],
+  "data_class": "public",
+  "recorded_at": null,
+  "sources": [
+    {
+      "vendor": "Microsoft 365 endpoints web service (public feed, no sign-in)",
+      "api_version": "endpoints.office.com version and endpoints feed"
+    }
+  ],
+  "api_version": "endpoints.office.com version and endpoints feed",
+  "match": {
+    "query": "relaxed"
+  }
+}

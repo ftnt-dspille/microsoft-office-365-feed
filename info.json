@@ -1,14 +1,14 @@
 {
   "name": "microsoft-office-365-feed-v2",
   "label": "Microsoft Office 365 Feed (v2)",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "Microsoft Office 365 endpoint feed (public, anonymous). Fetches IP and URL endpoints by region and service area, incremental pulls by feed version, and a generic read-only execute_api_request limited to the public endpoints feed. Data ingestion is an allow-list sync (Microsoft's own endpoints, not threat intelligence).",
   "publisher": "Fortinet",
   "cs_approved": true,
   "cs_compatible": true,
   "category": "Network Security",
-  "icon_small_name": "small.png",
-  "icon_large_name": "large.png",
+  "icon_small_name": "office365_feed_32x32.png",
+  "icon_large_name": "office365_feed_80x80.png",
   "ingestion_supported": true,
   "ingestion_modes": [
     "scheduled"
@@ -60,6 +60,17 @@
         "name": "services"
       },
       {
+        "title": "API Base URL (override)",
+        "name": "api_base_url",
+        "type": "text",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "value": "",
+        "description": "Office 365 IP Address and URL web service URL, for example https://endpoints.office.com. Leave empty for the real service; set to a mock server for demos and tests.",
+        "tooltip": "Office 365 IP Address and URL web service URL, for example https://endpoints.office.com. Leave empty for the real service; set to a mock server for demos and tests."
+      },
+      {
         "title": "Verify SSL",
         "required": false,
         "editable": true,
@@ -68,6 +79,16 @@
         "name": "verify_ssl",
         "description": "Specifies whether the SSL certificate for the server is to be verified or not. By default, this option is set as True. ",
         "value": true
+      },
+      {
+        "title": "Feed Base URL",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "type": "text",
+        "name": "feed_base_url",
+        "value": "https://endpoints.office.com",
+        "description": "Base URL of the public endpoints feed. Leave the default. A local test double (the soarshelf Microsoft mock) is http://127.0.0.1:<port>; only loopback may use plain HTTP."
       }
     ]
   },

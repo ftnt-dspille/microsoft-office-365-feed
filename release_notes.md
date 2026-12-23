@@ -1,5 +1,9 @@
 # Microsoft Office 365 Feed v2 release notes
 
+## 2.0.5
+
+- The feed host can be pointed at a mock server for demos and tests. With the default host nothing changes.
+
 ## 2.0.4
 
 - The allow-list module is renamed `allow_list_entries` → `allow_list_entry` (label "Allow List Entry" unchanged in meaning). A module type ending in a plural word trips a FortiSOAR table-naming inconsistency: the module builder creates `<type>_team`-style relations from the underscore-stripped plural (`allowlistentries_team`) while the data-ingestion write path derives the singular form (`allowlistentry_team`), so every bulk Create Record failed with `relation "allowlistentry_team" does not exist`. The singular type name makes both paths agree. On a box that already created the old module, delete it (and drop its leftover `allow_list_entries`/`allowlistentries_*` relations if the delete publish was interrupted) before upgrading.

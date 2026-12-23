@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/__local/fetch_indicator/err-unknown-region"
+  },
+  "response": {
+    "status": 204
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "fetch_indicator",
+      "case": "err-unknown-region",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": false,
+      "local": {
+        "reason": "the case ends inside the connector"
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Nowhere",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "indicator_type": "IPs"
+        },
+        "variant": "refusal",
+        "data_class": "public",
+        "note": "Local refusal: the region is not one the feed publishes. No vendor call is made.",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Unknown region: Nowhere"
+        }
+      }
+    }
+  }
+}

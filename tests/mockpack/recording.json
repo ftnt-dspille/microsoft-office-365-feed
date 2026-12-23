@@ -1,0 +1,127 @@
+{
+  "_about": "Recording plan for soarshelf mocks record. The Office 365 endpoint feed is public Microsoft data, so this plan needs no credentials and no tenant. Every case is a read-only GET.",
+  "data_class": "public",
+  "connector_config": {
+    "regions": "Worldwide",
+    "services": "All",
+    "verify_ssl": true
+  },
+  "source": {
+    "vendor": "Microsoft 365 endpoints web service (public feed, no sign-in)",
+    "api_version": "endpoints.office.com version and endpoints feed"
+  },
+  "cases": [
+    {
+      "operation": "fetch_indicator",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "indicator_type": "IPs",
+        "limit": 10
+      },
+      "writes": false
+    },
+    {
+      "operation": "fetch_indicator",
+      "case": "ok-urls",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "indicator_type": "URLs",
+        "limit": 10
+      },
+      "writes": false
+    },
+    {
+      "operation": "fetch_indicator",
+      "case": "ok-up-to-date",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "indicator_type": "Both",
+        "limit": 10,
+        "last_pull_time": "9999-12-31T00:00:00Z"
+      },
+      "note": "The last pull time is in the future, so the feed version is not newer than it: nothing new to pull.",
+      "writes": false
+    },
+    {
+      "operation": "fetch_indicator",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "empty",
+      "config": {
+        "services": "Skype"
+      },
+      "params": {
+        "indicator_type": "IPs",
+        "limit": 10
+      },
+      "note": "A service area with no indicators: the feed answers 400 and the connector reports it as empty.",
+      "writes": false
+    },
+    {
+      "operation": "fetch_indicator",
+      "case": "err-unknown-region",
+      "kind": "error",
+      "variant": "refusal",
+      "config": {
+        "regions": "Nowhere"
+      },
+      "params": {
+        "indicator_type": "IPs"
+      },
+      "note": "Local refusal: the region is not one the feed publishes. No vendor call is made.",
+      "writes": false
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "endpoint": "/version/Worldwide"
+      },
+      "writes": false
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "ok-endpoints",
+      "kind": "success",
+      "variant": "large",
+      "params": {
+        "endpoint": "/endpoints/Worldwide",
+        "query": {
+          "ServiceAreas": "Common"
+        }
+      },
+      "writes": false
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "endpoint": "/endpoints/Worldwide",
+        "query": {
+          "ServiceAreas": "NoSuchServiceArea"
+        }
+      },
+      "note": "The feed refuses an unknown service-area filter; the connector returns the vendor status and body.",
+      "writes": false
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "err-refused",
+      "kind": "error",
+      "variant": "refusal",
+      "params": {
+        "endpoint": "/users/list"
+      },
+      "note": "Local refusal: only the public feed paths are allowed. No vendor call is made.",
+      "writes": false
+    }
+  ]
+}

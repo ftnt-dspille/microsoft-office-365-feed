@@ -1,0 +1,58 @@
+{
+  "name": "execute_api_request ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/version/Worldwide"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "instance": "Worldwide",
+      "serviceArea": "O365Default",
+      "latest": "2026113000"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_api_request",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "endpoint": "/version/Worldwide"
+        },
+        "variant": "normal",
+        "data_class": "public",
+        "note": "",
+        "result": {
+          "status_code": 200,
+          "body": {
+            "instance": "Worldwide",
+            "serviceArea": "O365Default",
+            "latest": "2026113000"
+          }
+        },
+        "error": null
+      }
+    }
+  }
+}

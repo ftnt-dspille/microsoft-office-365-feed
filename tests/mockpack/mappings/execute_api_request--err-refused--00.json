@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/__local/execute_api_request/err-refused"
+  },
+  "response": {
+    "status": 204
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_api_request",
+      "case": "err-refused",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": false,
+      "local": {
+        "reason": "the case ends inside the connector"
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "endpoint": "/users/list"
+        },
+        "variant": "refusal",
+        "data_class": "public",
+        "note": "Local refusal: only the public feed paths are allowed. No vendor call is made.",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "endpoint must start with /version/ or /endpoints/ and contain no .."
+        }
+      }
+    }
+  }
+}

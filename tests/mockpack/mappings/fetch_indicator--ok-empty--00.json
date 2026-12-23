@@ -1,0 +1,179 @@
+{
+  "name": "fetch_indicator ok-empty step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/version/Worldwide"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "instance": "Worldwide",
+      "serviceArea": "O365Default",
+      "latest": "2026113000"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "fetch_indicator",
+      "case": "ok-empty",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "Skype",
+          "verify_ssl": true
+        },
+        "params": {
+          "indicator_type": "IPs",
+          "limit": 10
+        },
+        "variant": "empty",
+        "data_class": "public",
+        "note": "A service area with no indicators: the feed answers 400 and the connector reports it as empty.",
+        "result": {
+          "region": "Worldwide",
+          "lastUpdated": "2026113000",
+          "feedURL": "https://endpoints.office.com/endpoints/Worldwide?ServiceAreas=Skype&ClientRequestId=76cf4128-ff73-5f40-9010-2ef15f978ebe",
+          "indicators": [
+            {
+              "value": "52.112.0.0/14",
+              "type": "IP",
+              "id": 11,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "udpPorts": "3478,3479,3480,3481",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "52.122.0.0/15",
+              "type": "IP",
+              "id": 11,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "udpPorts": "3478,3479,3480,3481",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "2603:1063::/38",
+              "type": "IP",
+              "id": 11,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "udpPorts": "3478,3479,3480,3481",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "2603:1027::/48",
+              "type": "IP",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "2603:1037::/48",
+              "type": "IP",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "2603:1047::/48",
+              "type": "IP",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "2603:1057::/48",
+              "type": "IP",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "2620:1ec:6::/48",
+              "type": "IP",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "2620:1ec:40::/42",
+              "type": "IP",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "13.107.6.171/32",
+              "type": "IP",
+              "id": 46,
+              "serviceArea": "Common",
+              "serviceAreaDisplayName": "Microsoft 365 Common and Office Online",
+              "tcpPorts": "80,443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            }
+          ],
+          "count": 10,
+          "up_to_date": false
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "fetch_indicator--ok-empty",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

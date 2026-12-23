@@ -1,0 +1,183 @@
+{
+  "name": "fetch_indicator ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/version/Worldwide"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "instance": "Worldwide",
+      "serviceArea": "O365Default",
+      "latest": "2026113000"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "fetch_indicator",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "indicator_type": "IPs",
+          "limit": 10
+        },
+        "variant": "normal",
+        "data_class": "public",
+        "note": "",
+        "result": {
+          "region": "Worldwide",
+          "lastUpdated": "2026113000",
+          "feedURL": "https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=9163a0cb-0817-58b2-b6b2-abff791a5fb2",
+          "indicators": [
+            {
+              "value": "13.107.6.152/31",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "13.107.18.10/31",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "13.107.128.0/22",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "40.96.0.0/13",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "40.104.0.0/15",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "52.96.0.0/14",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "131.253.33.215/32",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "132.245.0.0/16",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "150.171.32.0/22",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "204.79.197.215/32",
+              "type": "IP",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            }
+          ],
+          "count": 10,
+          "up_to_date": false
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "fetch_indicator--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

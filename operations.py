@@ -30,6 +30,24 @@ def _verify(config):
     return bool(config.get('verify_ssl', True))
 
 
+def feed_base(config):
+    """The feed base URL: the real one, or the API base URL override (http or https, no credentials, query
+    or fragment) so a mock server or proxy can stand in."""
+    value = str((config or {}).get('api_base_url') or '').strip()
+    if not value:
+        return constant.FEED_BASE
+    parts = urlparse(value)
+    try:
+        valid = (parts.scheme in ('http', 'https') and bool(parts.hostname) and not parts.username
+                 and not parts.password and not parts.query and not parts.fragment)
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ConnectorError('API base URL (override) must be an http or https URL without credentials, '
+                             'query or fragment: {0!r}'.format(value))
+    return value.rstrip('/')
+
+
 def _split_services(value):
     if not value:
         return ['All']
@@ -38,9 +56,9 @@ def _split_services(value):
     return [str(s).strip() for s in value if str(s).strip()]
 
 
-def build_feed_url(kind, region, services, client_request_id, path_kind):
+def build_feed_url(kind, region, services, client_request_id, path_kind, base=None):
     """kind: 'version' or 'endpoints'. Returns the full feed URL."""
-    base = constant.FEED_BASE
+    base = base or constant.FEED_BASE
     if 'All' in services:
         return '{0}/{1}/{2}?ClientRequestId={3}'.format(base, kind, region, client_request_id)
     return '{0}/{1}/{2}?ServiceAreas={3}&ClientRequestId={4}'.format(
@@ -81,8 +99,8 @@ def fetch_feed(url, verify):
         raise ConnectorError('Office 365 feed returned a non-JSON body')
 
 
-def get_versions(region, verify):
-    url = build_feed_url('version', region, ['All'], str(uuid.uuid4()), 'version')
+def get_versions(region, verify, base=None):
+    url = build_feed_url('version', region, ['All'], str(uuid.uuid4()), 'version', base)
     data = fetch_feed(url, verify)
     if isinstance(data, dict):
         # /version/<region> returns one object for one instance; a list only when unscoped.
@@ -136,7 +154,8 @@ def fetch_indicator(config, params, **kwargs):
     limit = params.get('limit')
     limit = int(limit) if limit not in (None, '', 0) else -1
 
-    versions = get_versions(region, verify)
+    base = feed_base(config)
+    versions = get_versions(region, verify, base)
     match = [v for v in versions if v.get('instance') == region]
     if not match:
         raise ConnectorError('No feed version published for region {0}'.format(region))
@@ -152,7 +171,7 @@ def fetch_indicator(config, params, **kwargs):
             return {'result': 'Indicators are up to date', 'up_to_date': True, 'region': region,
                     'lastUpdated': latest}
 
-    url = build_feed_url('endpoints', region, services, str(uuid.uuid4()), 'endpoints')
+    url = build_feed_url('endpoints', region, services, str(uuid.uuid4()), 'endpoints', base)
     entries = fetch_feed(url, verify)
     if not isinstance(entries, list):
         entries = []
@@ -203,7 +222,7 @@ def execute_api_request(config, params, **kwargs):
     query = {str(k): str(v) for k, v in query.items()}
     query.setdefault('ClientRequestId', str(uuid.uuid4()))
     try:
-        resp = requests.get(constant.FEED_BASE + endpoint, params=query,
+        resp = requests.get(feed_base(config) + endpoint, params=query,
                             verify=_verify(config), timeout=constant.REQUEST_TIMEOUT)
     except requests.exceptions.RequestException as err:
         raise ConnectorError('Request failed: {0}'.format(err))
@@ -216,7 +235,7 @@ def execute_api_request(config, params, **kwargs):
 
 def check_health_ex(config):
     region = config.get('regions') or 'Worldwide'
-    versions = get_versions(region, _verify(config))
+    versions = get_versions(region, _verify(config), feed_base(config))
     return any(v.get('instance') == region for v in versions)
 
 

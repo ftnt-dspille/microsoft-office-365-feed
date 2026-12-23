@@ -1,0 +1,60 @@
+{
+  "name": "execute_api_request err-400 step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/endpoints/Worldwide",
+    "queryParameters": {
+      "ServiceAreas": {
+        "equalTo": "NoSuchServiceArea"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "body": "ServiceArea [NoSuchServiceArea] is invalid. Documentation is available at http://aka.ms/ipurlws"
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_api_request",
+      "case": "err-400",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "ServiceAreas": "NoSuchServiceArea"
+        },
+        "request_headers": {
+          "accept": "*/*"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "endpoint": "/endpoints/Worldwide",
+          "query": {
+            "ServiceAreas": "NoSuchServiceArea"
+          }
+        },
+        "variant": "400",
+        "data_class": "public",
+        "note": "The feed refuses an unknown service-area filter; the connector returns the vendor status and body.",
+        "result": {
+          "status_code": 400,
+          "body": "ServiceArea [NoSuchServiceArea] is invalid. Documentation is available at http://aka.ms/ipurlws"
+        },
+        "error": null
+      }
+    }
+  }
+}

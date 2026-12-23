@@ -1,0 +1,178 @@
+{
+  "name": "fetch_indicator ok-urls step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/version/Worldwide"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "instance": "Worldwide",
+      "serviceArea": "O365Default",
+      "latest": "2026113000"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "fetch_indicator",
+      "case": "ok-urls",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "indicator_type": "URLs",
+          "limit": 10
+        },
+        "variant": "normal",
+        "data_class": "public",
+        "note": "",
+        "result": {
+          "region": "Worldwide",
+          "lastUpdated": "2026113000",
+          "feedURL": "https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=ac62daeb-3232-5a5e-ab94-31859527c140",
+          "indicators": [
+            {
+              "value": "outlook.cloud.microsoft",
+              "type": "URL",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "outlook.office.com",
+              "type": "URL",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "outlook.office365.com",
+              "type": "URL",
+              "id": 1,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Optimize",
+              "required": true
+            },
+            {
+              "value": "smtp.office365.com",
+              "type": "URL",
+              "id": 2,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "143, 587, 993, 995",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": false,
+              "notes": "POP3, IMAP4, SMTP Client traffic"
+            },
+            {
+              "value": "*.outlook.com",
+              "type": "URL",
+              "id": 8,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "expressRoute": false,
+              "category": "Default",
+              "required": true
+            },
+            {
+              "value": "autodiscover.*.onmicrosoft.com",
+              "type": "URL",
+              "id": 8,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "80,443",
+              "expressRoute": false,
+              "category": "Default",
+              "required": true
+            },
+            {
+              "value": "*.protection.outlook.com",
+              "type": "URL",
+              "id": 9,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "*.mail.protection.outlook.com",
+              "type": "URL",
+              "id": 10,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "25",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "*.mx.microsoft",
+              "type": "URL",
+              "id": 10,
+              "serviceArea": "Exchange",
+              "serviceAreaDisplayName": "Exchange Online",
+              "tcpPorts": "25",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            },
+            {
+              "value": "*.lync.com",
+              "type": "URL",
+              "id": 12,
+              "serviceArea": "MicrosoftTeams",
+              "serviceAreaDisplayName": "Microsoft Teams",
+              "tcpPorts": "80,443",
+              "udpPorts": "443",
+              "expressRoute": true,
+              "category": "Allow",
+              "required": true
+            }
+          ],
+          "count": 10,
+          "up_to_date": false
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "fetch_indicator--ok-urls",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

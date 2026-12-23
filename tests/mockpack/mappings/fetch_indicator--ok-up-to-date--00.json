@@ -1,0 +1,58 @@
+{
+  "name": "fetch_indicator ok-up-to-date step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/version/Worldwide"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "instance": "Worldwide",
+      "serviceArea": "O365Default",
+      "latest": "2026113000"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "fetch_indicator",
+      "case": "ok-up-to-date",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "regions": "Worldwide",
+          "services": "All",
+          "verify_ssl": true
+        },
+        "params": {
+          "indicator_type": "Both",
+          "limit": 10,
+          "last_pull_time": "1970-01-01T00:00:00Z"
+        },
+        "variant": "normal",
+        "data_class": "public",
+        "note": "The last pull time is in the future, so the feed version is not newer than it: nothing new to pull.",
+        "result": {
+          "result": "Indicators are up to date",
+          "up_to_date": true,
+          "region": "Worldwide",
+          "lastUpdated": "2026113000"
+        },
+        "error": null
+      }
+    }
+  }
+}
