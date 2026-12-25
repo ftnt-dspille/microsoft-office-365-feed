@@ -10,7 +10,7 @@ const C = {
   major: 2,   // its version line: an older connector can have the same name
   config: 'Office 365 Feed Lab v2',
   runName: 'Office 365 feed - Incremental indicator pull',
-  runPk: '538793',
+  runPk: '720337',
   runExpect: 'Incremental indicator pull',
   outputSteps: ['Fetch Indicators', 'Route'],
 };
