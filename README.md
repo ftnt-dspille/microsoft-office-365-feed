@@ -29,6 +29,16 @@ public endpoints feed. Data ingestion is an allow-list sync (Microsoft's own end
   `live.yaml`. Writes `docs/live-record.json`. Needs `pyfsr` with the live harness (`PYFSR=...` to point the
   venv at a local build, e.g. `PYFSR=-e../../pyfsr`); the box alias is the pyfsr registry name.
 
+## Use-case playbooks
+
+- **Is this address Microsoft 365**: give it an IP address, host name or URL from an alert. It compares the address with every
+  published range or name and says which service it belongs to, before anyone blocks it. Text that is no address is refused.
+  A match means the address is Microsoft's, not that the traffic is harmless. Names with a wildcard in the middle are not matched.
+- **Incremental indicator pull** and **Reachability probe**: a pull that stops when the list has not changed, and a check that
+  the feed answers.
+
+No permission or sign-in is needed. The first playbook ran on a FortiSOAR box against recorded feed answers.
+
 ## Allow-list sync
 
 **Read this first: the sync writes an allow-list, not threat intelligence.** The Office 365 endpoints list is

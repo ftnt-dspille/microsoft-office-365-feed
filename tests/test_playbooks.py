@@ -22,7 +22,7 @@ def _steps():
 
 
 def test_connector_steps_exist():
-    assert len(list(_steps())) == 2
+    assert len(list(_steps())) == 3
 
 
 @pytest.mark.parametrize("pb,step", list(_steps()), ids=lambda x: x["name"] if isinstance(x, dict) else x)

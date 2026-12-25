@@ -54,13 +54,25 @@
               "arguments": {
                 "inputVariables": [
                   {
-                    "name": "indicator_type"
+                    "name": "indicator_type",
+                    "formType": "text",
+                    "label": "Indicator Type",
+                    "dataType": "text",
+                    "type": "string"
                   },
                   {
-                    "name": "last_pull_time"
+                    "name": "last_pull_time",
+                    "formType": "text",
+                    "label": "Last Pull Time",
+                    "dataType": "text",
+                    "type": "string"
                   },
                   {
-                    "name": "limit"
+                    "name": "limit",
+                    "formType": "text",
+                    "label": "Limit",
+                    "dataType": "text",
+                    "type": "string"
                   }
                 ],
                 "title": "Office 365 feed - Pull indicators",
@@ -280,7 +292,11 @@
               "arguments": {
                 "inputVariables": [
                   {
-                    "name": "endpoint"
+                    "name": "endpoint",
+                    "formType": "text",
+                    "label": "Endpoint",
+                    "dataType": "text",
+                    "type": "string"
                   }
                 ],
                 "title": "Office 365 feed - Probe endpoint",
@@ -466,6 +482,400 @@
           "playbookOrigin": null,
           "isEditable": true,
           "uuid": "c50c2c4d-482d-5ed8-9cd5-ec3a23a1d9d2",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Office 365 feed - Is this address Microsoft 365",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Check an IP address, host name or URL from an alert against Microsoft's published list before anyone blocks it. An IP address is compared with every published range, a host name with every published name and wildcard. A match means the address belongs to Microsoft 365, not that the traffic is harmless; no match does not make it malicious. No sign-in or permission is needed.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "address"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 0,
+          "collection": "/api/3/workflow_collections/369ba70a-15e9-5a54-9a28-dcbcf4fab0b2",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/4eabc120-7832-5769-8c2d-9f2859c5e6ca",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "address",
+                    "type": "string",
+                    "label": "IP address, host name or URL",
+                    "formType": "text",
+                    "dataType": "text"
+                  }
+                ],
+                "title": "Office 365 feed - Is this address Microsoft 365",
+                "resources": [
+                  "alerts"
+                ],
+                "route": "e52bfdef-320f-5dba-be2f-b6093cbc9c45",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "address": "{{vars.request.data[\"address\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "alerts": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "4eabc120-7832-5769-8c2d-9f2859c5e6ca"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read The Address",
+              "description": null,
+              "arguments": {
+                "address": "{{ (vars.input.params.address | default('', true) | string | trim | lower | regex_replace('^[a-z]+://', '')).split('/')[0] | regex_replace('^([^:]+):[0-9]+$', '\\\\1') }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "ce846331-d091-5cb6-903d-c86e24df6718"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Sort The Address",
+              "description": null,
+              "arguments": {
+                "address_kind": "{% if vars.address and vars.address | ipaddr %}IPs{% elif vars.address | regex_search('^([a-z0-9_-]+[.])+[a-z][a-z0-9-]+$') %}URLs{% else %}none{% endif %}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "37d9d4e5-46bb-5482-8ed2-ef32a0f8196d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Can It Be Checked",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "an address or a host name",
+                    "condition": "{{ vars.address_kind != 'none' }}",
+                    "step_iri": "/api/3/workflow_steps/057affd1-1a3d-5cb6-9d05-d99523136db7",
+                    "step_name": "Fetch Published List"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/32b18c3b-0f0b-59dd-bb2b-01740dc5525e",
+                    "step_name": "Not An Address"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "cebbe43a-2933-56cd-aa72-a54830f1e910"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Fetch Published List",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-office-365-feed-v2",
+                "operation": "fetch_indicator",
+                "config": "",
+                "params": {
+                  "indicator_type": "{{ vars.address_kind }}",
+                  "last_pull_time": "",
+                  "limit": 0
+                },
+                "mock_result": "{\n  \"data\": {\n    \"region\": \"Worldwide\",\n    \"lastUpdated\": \"2026103000\",\n    \"feedURL\": \"https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>\",\n    \"indicators\": [\n      {\n        \"value\": \"13.107.6.152/31\",\n        \"type\": \"IP\",\n        \"id\": 1,\n        \"serviceArea\": \"Exchange\"\n      }\n    ],\n    \"count\": 1,\n    \"up_to_date\": false\n  }\n}",
+                "version": "2.0.5",
+                "name": "Microsoft Office 365 Feed (v2)",
+                "operationTitle": "Fetch Indicators",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "057affd1-1a3d-5cb6-9d05-d99523136db7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Compare",
+              "description": null,
+              "arguments": {
+                "matches": "{% set found = [] %}{% for i in vars.steps.Fetch_Published_List.data.indicators %}{% if (vars.address_kind == 'IPs' and vars.address | ipaddr(i.value)) or (vars.address_kind == 'URLs' and (vars.address == i.value or (i.value[:2] == '*.' and vars.address.endswith(i.value[1:])))) %}{% set _ = found.append({'value': i.value, 'service': i.serviceArea}) %}{% endif %}{% endfor %}{{ found }}"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "2bca45b8-9c48-50c4-b1e3-87e9145117be"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Is It Microsoft",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "on the list",
+                    "condition": "{{ vars.matches | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/054ab694-46a7-54a4-b47b-3d1bb0a741c0",
+                    "step_name": "Microsoft 365"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/93646860-5295-5351-9783-32fcedf87087",
+                    "step_name": "Not On The List"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "ed4cd07d-74a1-5337-a2a1-d782a10011f0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Microsoft 365",
+              "description": null,
+              "arguments": {
+                "verdict": "microsoft_365",
+                "summary": "{{ vars.address }} is Microsoft 365: it is in {{ vars.matches | map(attribute='value') | unique | join(', ') }} ({{ vars.matches | map(attribute='service') | unique | join(', ') }}), list version {{ vars.steps.Fetch_Published_List.data.lastUpdated }}. Do not block it at the firewall; look at the account or the message instead."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "054ab694-46a7-54a4-b47b-3d1bb0a741c0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not On The List",
+              "description": null,
+              "arguments": {
+                "verdict": "not_microsoft_365",
+                "summary": "{{ vars.address }} is not on Microsoft's published list (version {{ vars.steps.Fetch_Published_List.data.lastUpdated }}, {{ vars.steps.Fetch_Published_List.data.count }} entries compared). Carry on with the investigation."
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "93646860-5295-5351-9783-32fcedf87087"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not An Address",
+              "description": null,
+              "arguments": {
+                "verdict": "not_checked",
+                "summary": "Nothing was checked: '{{ vars.input.params.address | default('', true) }}' is not an IP address, host name or URL."
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "32b18c3b-0f0b-59dd-bb2b-01740dc5525e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "a22cb0f1-c956-5758-932b-97a14526d96d"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Read The Address",
+              "targetStep": "/api/3/workflow_steps/ce846331-d091-5cb6-903d-c86e24df6718",
+              "sourceStep": "/api/3/workflow_steps/4eabc120-7832-5769-8c2d-9f2859c5e6ca",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b7275335-efac-5566-984c-f15a18998861"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read The Address -> Sort The Address",
+              "targetStep": "/api/3/workflow_steps/37d9d4e5-46bb-5482-8ed2-ef32a0f8196d",
+              "sourceStep": "/api/3/workflow_steps/ce846331-d091-5cb6-903d-c86e24df6718",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "40fc0be9-bdcf-53bb-8afd-ec271a6204ec"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Sort The Address -> Can It Be Checked",
+              "targetStep": "/api/3/workflow_steps/cebbe43a-2933-56cd-aa72-a54830f1e910",
+              "sourceStep": "/api/3/workflow_steps/37d9d4e5-46bb-5482-8ed2-ef32a0f8196d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5f96bd5e-67c2-500f-92fb-2073536d4bad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Can It Be Checked -> Fetch Published List",
+              "targetStep": "/api/3/workflow_steps/057affd1-1a3d-5cb6-9d05-d99523136db7",
+              "sourceStep": "/api/3/workflow_steps/cebbe43a-2933-56cd-aa72-a54830f1e910",
+              "label": "an address or a host name",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "416f453b-d96a-5273-a9a6-407ff9ed1993"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Can It Be Checked -> Not An Address",
+              "targetStep": "/api/3/workflow_steps/32b18c3b-0f0b-59dd-bb2b-01740dc5525e",
+              "sourceStep": "/api/3/workflow_steps/cebbe43a-2933-56cd-aa72-a54830f1e910",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7b940f48-4942-5218-9536-cb4df724abf1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Fetch Published List -> Compare",
+              "targetStep": "/api/3/workflow_steps/2bca45b8-9c48-50c4-b1e3-87e9145117be",
+              "sourceStep": "/api/3/workflow_steps/057affd1-1a3d-5cb6-9d05-d99523136db7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "372dab71-b969-5122-b984-17c55e177474"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Compare -> Is It Microsoft",
+              "targetStep": "/api/3/workflow_steps/ed4cd07d-74a1-5337-a2a1-d782a10011f0",
+              "sourceStep": "/api/3/workflow_steps/2bca45b8-9c48-50c4-b1e3-87e9145117be",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a076a512-e318-58f0-8db5-860d3dc2610e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is It Microsoft -> Microsoft 365",
+              "targetStep": "/api/3/workflow_steps/054ab694-46a7-54a4-b47b-3d1bb0a741c0",
+              "sourceStep": "/api/3/workflow_steps/ed4cd07d-74a1-5337-a2a1-d782a10011f0",
+              "label": "on the list",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "10339f95-5f25-50c8-9d10-94c93e2edc9e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is It Microsoft -> Not On The List",
+              "targetStep": "/api/3/workflow_steps/93646860-5295-5351-9783-32fcedf87087",
+              "sourceStep": "/api/3/workflow_steps/ed4cd07d-74a1-5337-a2a1-d782a10011f0",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f3436479-190b-5588-b967-fc0293769ac0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Microsoft 365 -> Done",
+              "targetStep": "/api/3/workflow_steps/a22cb0f1-c956-5758-932b-97a14526d96d",
+              "sourceStep": "/api/3/workflow_steps/054ab694-46a7-54a4-b47b-3d1bb0a741c0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "972be881-c66c-5f60-bb18-05e0dc322b86"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Not On The List -> Done",
+              "targetStep": "/api/3/workflow_steps/a22cb0f1-c956-5758-932b-97a14526d96d",
+              "sourceStep": "/api/3/workflow_steps/93646860-5295-5351-9783-32fcedf87087",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ae6deeeb-550c-5594-a169-4d665d6b6137"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Not An Address -> Done",
+              "targetStep": "/api/3/workflow_steps/a22cb0f1-c956-5758-932b-97a14526d96d",
+              "sourceStep": "/api/3/workflow_steps/32b18c3b-0f0b-59dd-bb2b-01740dc5525e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d50bbe7a-f1e6-57d4-a2f5-7948359e36f9"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "797dd965-8cc3-5c07-9a15-92ac6d0f5fd0",
           "owners": [],
           "isPrivate": false
         }

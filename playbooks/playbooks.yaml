@@ -133,3 +133,104 @@ playbooks:
 
   - name: Feed Error
     type: end
+
+# ---------------------------------------------------------------------------
+# UC-3 Is this address Microsoft 365?
+# ---------------------------------------------------------------------------
+- name: "Office 365 feed - Is this address Microsoft 365"
+  description: >-
+    Check an IP address, host name or URL from an alert against Microsoft's published list before anyone
+    blocks it. An IP address is compared with every published range, a host name with every published name
+    and wildcard. A match means the address belongs to Microsoft 365, not that the traffic is harmless; no
+    match does not make it malicious. No sign-in or permission is needed.
+  is_active: true
+  parameters:
+    address: string
+  steps:
+  - name: Start
+    type: start
+    module: alerts
+    requires_record: false
+    button_label: Office 365 feed - Is this address Microsoft 365
+    inputVariables:
+      - {name: address, type: string, label: "IP address, host name or URL"}
+    next: Read The Address
+
+  - name: Read The Address
+    type: set_variable
+    vars:
+      address: "{{ (vars.input.params.address | default('', true) | string | trim | lower | regex_replace('^[a-z]+://', '')).split('/')[0] | regex_replace('^([^:]+):[0-9]+$', '\\\\1') }}"
+    next: Sort The Address
+
+  - name: Sort The Address
+    type: set_variable
+    vars:
+      address_kind: "{% if vars.address and vars.address | ipaddr %}IPs{% elif vars.address | regex_search('^([a-z0-9_-]+[.])+[a-z][a-z0-9-]+$') %}URLs{% else %}none{% endif %}"
+    next: Can It Be Checked
+
+  - name: Can It Be Checked
+    type: decision
+    conditions:
+      - display: an address or a host name
+        when: "{{ vars.address_kind != 'none' }}"
+        next: Fetch Published List
+    default: Not An Address
+
+  - name: Fetch Published List
+    type: connector
+    connector: microsoft-office-365-feed-v2
+    operation: fetch_indicator
+    config: ''
+    params:
+      indicator_type: "{{ vars.address_kind }}"
+      last_pull_time: ''
+      limit: 0
+    mock_result:
+      data:
+        region: Worldwide
+        lastUpdated: "2026103000"
+        feedURL: "https://endpoints.office.com/endpoints/Worldwide?ClientRequestId=<mock>"
+        indicators:
+          - {value: "13.107.6.152/31", type: IP, id: 1, serviceArea: Exchange}
+        count: 1
+        up_to_date: false
+    next: Compare
+
+  - name: Compare
+    type: set_variable
+    vars:
+      matches: >-
+        {% set found = [] %}{% for i in vars.steps.Fetch_Published_List.data.indicators %}{% if (vars.address_kind == 'IPs' and vars.address | ipaddr(i.value)) or (vars.address_kind == 'URLs' and (vars.address == i.value or (i.value[:2] == '*.' and vars.address.endswith(i.value[1:])))) %}{% set _ = found.append({'value': i.value, 'service': i.serviceArea}) %}{% endif %}{% endfor %}{{ found }}
+    next: Is It Microsoft
+
+  - name: Is It Microsoft
+    type: decision
+    conditions:
+      - display: on the list
+        when: "{{ vars.matches | length > 0 }}"
+        next: Microsoft 365
+    default: Not On The List
+
+  - name: Microsoft 365
+    type: set_variable
+    vars:
+      verdict: microsoft_365
+      summary: "{{ vars.address }} is Microsoft 365: it is in {{ vars.matches | map(attribute='value') | unique | join(', ') }} ({{ vars.matches | map(attribute='service') | unique | join(', ') }}), list version {{ vars.steps.Fetch_Published_List.data.lastUpdated }}. Do not block it at the firewall; look at the account or the message instead."
+    next: Done
+
+  - name: Not On The List
+    type: set_variable
+    vars:
+      verdict: not_microsoft_365
+      summary: "{{ vars.address }} is not on Microsoft's published list (version {{ vars.steps.Fetch_Published_List.data.lastUpdated }}, {{ vars.steps.Fetch_Published_List.data.count }} entries compared). Carry on with the investigation."
+    next: Done
+
+  - name: Not An Address
+    type: set_variable
+    vars:
+      verdict: not_checked
+      summary: "Nothing was checked: '{{ vars.input.params.address | default('', true) }}' is not an IP address, host name or URL."
+    next: Done
+
+  - name: Done
+    type: end
