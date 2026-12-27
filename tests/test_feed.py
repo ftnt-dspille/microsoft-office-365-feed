@@ -62,7 +62,7 @@ def _all_steps(envelope):
 # --- collection identity and info.json -------------------------------------------------------
 
 def test_version_is_2_0_5():
-    assert VERSION == "2.0.5"
+    assert VERSION == "2.0.6"
 
 
 def test_collection_name_is_marked_allow_list_sync(feed):

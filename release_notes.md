@@ -1,5 +1,10 @@
 # Microsoft Office 365 Feed v2 release notes
 
+## 2.0.6
+
+- New playbook "Office 365 feed - Is this address Microsoft 365": compares an IP address, host name or URL with the published ranges and names, and says which service it belongs to.
+- Not proven live: the new playbook ran on a FortiSOAR box against recorded feed answers.
+
 ## 2.0.5
 
 - The feed host can be pointed at a mock server for demos and tests. With the default host nothing changes.
